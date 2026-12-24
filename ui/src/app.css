@@ -284,3 +284,29 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 @media (pointer: coarse) { .btn, .pick button, .input { min-height: 48px } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 @media print { .shell, .toast, dialog { display: none !important } }
+
+/* ---- lanes of the prescription queue */
+.lanes { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px }
+.lanes section { flex: 1 0 200px; background: var(--foil); border-radius: 4px; padding: 10px; min-height: 120px }
+.lanes section.none { flex: 0 1 130px; min-width: 110px; opacity: .75 }
+.lanes h2 { font-size: var(--t15); margin-bottom: 8px }
+.lane-card { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 11px; margin-bottom: 8px; cursor: pointer }
+.lane-card:hover, .lane-card[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-wash) }
+
+/* ---- dues by age, figures of a supplier, from sales to profit */
+.ages-bar { display: flex; gap: 2px; height: 14px; margin-bottom: 6px }
+.ages-bar i { background: var(--soft); min-width: 3px }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 20px; border: solid var(--line); border-width: 1px 0; padding: 10px 0 }
+.facts > div { display: flex; flex-direction: column }
+.falls > div { display: grid; grid-template-columns: minmax(170px, 240px) minmax(80px, 1fr) 130px 64px; gap: 14px; padding: 7px 0; align-items: center; border-bottom: 1px solid var(--line) }
+.falls > div:last-child { border-bottom: 0 }
+.falls .sum { font-weight: 600 }
+.falls .num { text-align: right }
+.falls-track { position: relative; height: 16px }
+.falls-track i { position: absolute; top: 0; bottom: 0; background: var(--foil-dark) }
+.falls .sum .falls-track i { background: var(--soft) }
+.takein td { padding: 5px 5px }
+.takein td:first-child { padding-left: 12px }
+.takein th { padding: 7px 5px }
+.takein .note td { padding: 0 12px 6px; border-bottom: 1px solid var(--line) }
+@media (max-width: 760px) { .falls > div { grid-template-columns: 1fr auto; gap: 4px 10px } .falls-track { grid-column: 1 / -1; grid-row: 2; height: 8px } .falls > div > :last-child { display: none } }
