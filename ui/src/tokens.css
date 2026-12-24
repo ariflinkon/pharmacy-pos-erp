@@ -1,0 +1,60 @@
+/* Every colour has one meaning in a pharmacy (docs/SPEC.md, part 4). The super admin may change --brand only. */
+@font-face { font-family: 'Anek Bangla'; src: url('./fonts/anek-bangla-bengali-wght-normal.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC }
+@font-face { font-family: 'Anek Bangla'; src: url('./fonts/anek-bangla-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2030-205E, U+2190-2193, U+2212 }
+/* I, l and 1, O and 0 are different letters here. Names and strengths of medicines are always in this one. */
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap }
+
+:root {
+  --brand: #007A5E;
+  --on-brand: #FFFFFF;
+  --brand-wash: color-mix(in srgb, var(--brand) 11%, #FFFFFF);
+  --paper: #EEF2F1;
+  --sheet: #FFFFFF;
+  --ink: #14211F;
+  --soft: #4F5F5C;
+  --line: #CBD5D2;
+  --line-strong: #8C9B97;
+  --foil: #D5DDDB;
+  --foil-dark: #A9B6B3;
+  --rx: #C21F2E;
+  --rx-wash: #FBEBEC;
+  --amber: #8A4F00;
+  --amber-mark: #F2B33D;
+  --amber-wash: #FDF3DD;
+  --cold: #1B5E94;
+  --cold-wash: #E6F0F8;
+  --void: #14211F;
+  --on-void: #FFFFFF;
+  --font: 'Anek Bangla', 'Noto Sans Bengali', system-ui, sans-serif;
+  --drug: 'Atkinson Hyperlegible Next', 'Anek Bangla', system-ui, sans-serif;
+  --t13: 13px;
+  --t15: 15px;
+  --t18: 18px;
+  --t24: 24px;
+  --t40: 40px;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --brand: #5CC9A7;
+  --on-brand: #0E1715;
+  --brand-wash: color-mix(in srgb, var(--brand) 20%, #16221F);
+  --paper: #0E1715;
+  --sheet: #16221F;
+  --ink: #E4ECEA;
+  --soft: #A3B3AF;
+  --line: #2C3B37;
+  --line-strong: #6B7D78;
+  --foil: #33433F;
+  --foil-dark: #5A6D68;
+  --rx: #FF8E94;
+  --rx-wash: #3A1D20;
+  --amber: #F2B33D;
+  --amber-mark: #F2B33D;
+  --amber-wash: #33290F;
+  --cold: #8CC4F0;
+  --cold-wash: #152B3D;
+  --void: #E4ECEA;
+  --on-void: #14211F;
+  color-scheme: dark;
+}

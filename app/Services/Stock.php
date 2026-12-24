@@ -55,9 +55,17 @@ final class Stock
     public static function shift(int $batchId, int $qty, string $from, string $to, string $reason, array $ref = []): int
     {
         $value = self::move($batchId, -$qty, $reason, $from, $ref);
-        self::move($batchId, $qty, $reason, $to, $ref);
+        self::settle($value, self::move($batchId, $qty, $reason, $to, $ref), $batchId);
 
         return $value;
+    }
+
+    /** Each pile rounds its own worth, so moving between two piles can leave a poisha over. It goes to the books, never lost. */
+    public static function settle(int $out, int $in, int $batch): void
+    {
+        if ($out !== $in) {
+            Books::post('rounding', [['1200', $in - $out], ['5110', $out - $in]], 'batch', $batch);
+        }
     }
 
     /**

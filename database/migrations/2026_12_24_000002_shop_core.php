@@ -151,6 +151,7 @@ return new class extends Migration
             $t->unsignedBigInteger('purchase_id')->nullable()->index();
             $t->string('state', 12)->default('active');                 // active, held, recalled. Near and past expiry follow from exp
             $t->string('state_reason', 300)->nullable();
+            $t->dateTime('sell_first_at')->nullable();                  // the counter offers this one before others of the same kind
             $t->dateTime('changed_at');
             $t->dateTimes();
             $t->index(['shop_id', 'product_id', 'exp']);

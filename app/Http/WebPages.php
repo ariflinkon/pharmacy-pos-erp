@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http;
+
+use App\Http\Api\DoorApi;
+use App\Http\Middleware\Enter;
+use App\Services\Door;
+use App\Services\Platform;
+use App\Services\Site;
+use App\Support\Fail;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+
+/** The few pages that are not the API: the app itself, the way in from geckox.net, and the files of the brand. */
+final class WebPages
+{
+    /** Every page of the app is this one page; what it shows follows from the address. */
+    public function app(): Response
+    {
+        [$js, $css] = self::built();
+
+        return response()->view('app', ['brand' => Platform::face(), 'js' => $js, 'css' => $css])->header('Cache-Control', 'no-cache');
+    }
+
+    /** @return array{0: string, 1: list<string>} */
+    private static function built(): array
+    {
+        $file = public_path('build/manifest.json');
+        $all = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $main = $all['src/main.tsx'] ?? throw new Fail('NOT_BUILT', 'অ্যাপের ফাইল তৈরি করা হয়নি। ui ফোল্ডারে npm run build চালান।', 'The app has not been built. Run npm run build in the folder ui.', 503);
+
+        return [$main['file'], $main['css'] ?? []];
+    }
+
+    /** The counter must open after a power cut without internet, so the browser keeps every file of the app. */
+    public function worker(): Response
+    {
+        $all = json_decode((string) @file_get_contents(public_path('build/manifest.json')), true) ?: [];
+        $files = [];
+        foreach ($all as $one) {
+            $files = [...$files, $one['file'], ...($one['css'] ?? []), ...($one['assets'] ?? [])];
+        }
+        $base = request()->getBasePath();
+        $files = array_map(fn (string $f): string => "$base/build/$f", array_values(array_unique($files)));
+        foreach (['anek-bangla-bengali', 'anek-bangla-latin', 'atkinson-hyperlegible-next-latin'] as $font) {
+            $files[] = "$base/build/fonts/$font-wght-normal.woff2";
+        }
+        $code = str_replace(['__VERSION__', '__FILES__', '__BASE__'], [substr(hash('sha256', implode('|', $files)), 0, 16), json_encode($files, JSON_UNESCAPED_SLASHES), $base], (string) file_get_contents(resource_path('js/worker.js')));
+
+        return response($code, 200, ['Content-Type' => 'text/javascript', 'Cache-Control' => 'no-cache', 'Service-Worker-Allowed' => "$base/"]);
+    }
+
+    public function manifest(): array
+    {
+        $brand = Platform::face();
+        $base = request()->getBasePath();
+
+        return ['name' => $brand['name'], 'short_name' => mb_substr($brand['name'], 0, 12), 'start_url' => "$base/", 'scope' => "$base/", 'display' => 'standalone', 'lang' => 'bn', 'background_color' => '#EEF2F1', 'theme_color' => $brand['colour'],
+            'icons' => [['src' => $brand['pictures']['icon'] ?? "$base/icon.svg", 'sizes' => 'any', 'purpose' => 'any']]];
+    }
+
+    public function brand(string $file): Response
+    {
+        $path = storage_path("app/brand/$file");
+        preg_match('/^[0-9a-f]{24}\.(png|svg)$/', $file, $m) && is_file($path) || abort(404);
+
+        return response((string) file_get_contents($path), 200, ['Content-Type' => $m[1] === 'png' ? 'image/png' : 'image/svg+xml', 'Cache-Control' => 'public, max-age=31536000, immutable', 'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'", 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    // ------------------------------------------------------------------ the way in from the website
+
+    public function login(Request $r)
+    {
+        Site::ready() || throw new Fail('NOT_SET_UP', 'মূল ওয়েবসাইটের সঙ্গে সংযোগ সেট করা হয়নি।', 'The link to the main website is not set up.', 503);
+        $back = (string) $r->query('back');
+
+        return redirect()->away(Site::openUrl('app', preg_match('#^[a-z][a-z0-9/_-]{0,80}$#', $back) ? $back : null));
+    }
+
+    public function sso(Request $r)
+    {
+        $in = Site::redeem((string) $r->query('code'), (string) $r->query('state'));
+        if ($in['area'] === 'admin') {
+            $token = Platform::token(32);
+            DB::table('admin_sessions')->where('expires_at', '<', now())->delete();
+            DB::table('admin_sessions')->insert(['token' => hash('sha256', $token), 'account' => (int) $in['user']['id'], 'name' => (string) ($in['user']['name'] ?? ''), 'expires_at' => now()->addHours(8)]);
+            Platform::audit((string) ($in['user']['name'] ?? $in['user']['id']), 'admin.enter');
+
+            return redirect(url('admin'))->withCookie(DoorApi::cookie(Enter::ADMIN, $token, 480));
+        }
+        $account = (int) $in['user']['id'];
+        $staff = Door::owner($account);
+        if ($staff === null) {
+            $in['access'] !== null || throw new Fail('NO_PACKAGE', 'আগে একটি প্যাকেজ বা ফ্রি ট্রায়াল নিন।', 'Take a package or a free trial first.', 402);
+            Door::makeShop((string) ($in['user']['name'] ?? 'আমার ফার্মেসি'), $account, (string) ($in['user']['name'] ?? 'মালিক'));
+            $staff = Door::owner($account);
+            $in['back'] = 'owner/settings';
+        }
+        $token = \App\Support\Shop::within((int) $staff->shop_id, fn (): string => Door::login($staff, null));
+
+        return redirect(url($in['back'] ?? '/'))->withCookie(DoorApi::cookie(Enter::LOGIN, $token, Door::LOGIN_HOURS * 60));
+    }
+}

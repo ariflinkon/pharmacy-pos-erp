@@ -113,6 +113,12 @@ final class Shop
         return (int) DB::table($table)->insertGetId(self::pack($row));
     }
 
+    /** Does nothing when the row is already there. @param array<string, mixed> $row */
+    public static function insertOnce(string $table, array $row): bool
+    {
+        return DB::table($table)->insertOrIgnore(self::pack($row)) > 0;
+    }
+
     /** @param list<array<string, mixed>> $rows */
     public static function insertAll(string $table, array $rows): void
     {

@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Api\BuyApi;
 use App\Http\Api\DoorApi;
 use App\Http\Api\PeopleApi;
 use App\Http\Api\ProductApi;
 use App\Http\Api\SaleApi;
+use App\Http\Api\StockApi;
 use App\Http\Api\SyncApi;
 use Illuminate\Support\Facades\Route;
 
@@ -106,4 +108,76 @@ $may('approve')->group(function (): void {
     Route::post('groups', [PeopleApi::class, 'saveGroup']);
     Route::get('discounts', [ProductApi::class, 'discounts']);
     Route::post('discounts', [ProductApi::class, 'saveDiscount']);
+});
+
+// ---------------------------------------------------------------------- stock, expiry and what leaves without a sale
+$may('any')->group(function (): void {
+    Route::get('notices', fn () => ['notices' => App\Services\Notices::mine()]);
+    Route::post('files/{subject}/{id}', [StockApi::class, 'keepFile'])->whereNumber('id');       // each kind of file asks for its own right
+    Route::get('files/{id}', [StockApi::class, 'file'])->whereNumber('id');
+    Route::delete('files/{id}', [StockApi::class, 'dropFile'])->whereNumber('id');
+});
+$may('stock.see')->group(function (): void {
+    Route::get('stock/expiry', [StockApi::class, 'expiry']);
+    Route::get('stock/held', [StockApi::class, 'held']);
+    Route::get('stock/slow', [StockApi::class, 'slow']);
+    Route::get('stock/prices', [StockApi::class, 'prices']);
+    Route::get('products/{id}/moves', [StockApi::class, 'moves'])->whereNumber('id');
+    Route::get('recalls', [StockApi::class, 'recalls']);
+    Route::get('transfers', [StockApi::class, 'transfers']);
+    Route::get('transfers/{id}', [StockApi::class, 'transfer'])->whereNumber('id');
+    Route::post('transfers', [StockApi::class, 'makeTransfer']);                                 // asking for a strip from another branch starts at the counter
+    Route::get('claims', [StockApi::class, 'claims']);
+    Route::get('claims/{id}', [StockApi::class, 'claim'])->whereNumber('id');
+    Route::get('destructions', [StockApi::class, 'destroyed']);
+    Route::get('cold', [StockApi::class, 'cold']);
+});
+$may('stock.count')->group(function (): void {
+    Route::get('counts', [StockApi::class, 'counts']);
+    Route::post('counts', [StockApi::class, 'startCount']);
+    Route::get('counts/{id}', [StockApi::class, 'count'])->whereNumber('id');
+    Route::post('counts/{id}', [StockApi::class, 'putCount'])->whereNumber('id');
+    Route::post('counts/{id}/finish', [StockApi::class, 'finishCount'])->whereNumber('id');
+    Route::post('cold', [StockApi::class, 'temperature']);
+    Route::post('outages', [StockApi::class, 'outage']);
+});
+$may('stock')->group(function (): void {
+    Route::post('stock/first', [StockApi::class, 'first']);
+    Route::post('stock/adjust', [StockApi::class, 'adjust']);
+    Route::post('batches/{id}/hold', [StockApi::class, 'hold'])->whereNumber('id');
+    Route::post('claims', [StockApi::class, 'makeClaim']);
+    Route::post('claims/{id}', [StockApi::class, 'claimStep'])->whereNumber('id');
+    Route::post('destructions', [StockApi::class, 'destroy']);
+    Route::post('cold/decision', [StockApi::class, 'coldDecision']);
+    Route::post('recalls', [StockApi::class, 'recall']);
+    Route::get('recalls/{id}', [StockApi::class, 'recalled'])->whereNumber('id');
+    Route::post('transfers/{id}', [StockApi::class, 'transferStep'])->whereNumber('id');
+    Route::post('stock/reprice', [StockApi::class, 'reprice']);
+});
+
+// ---------------------------------------------------------------------- buying
+$may('stock.see')->group(fn () => Route::get('suppliers', [BuyApi::class, 'suppliers']));
+$may('buy.see')->group(function (): void {
+    Route::get('suppliers/{id}', [BuyApi::class, 'supplier'])->whereNumber('id');
+    Route::get('tobuy', [BuyApi::class, 'toBuy']);
+    Route::get('orders', [BuyApi::class, 'orders']);
+    Route::get('orders/{id}', [BuyApi::class, 'order'])->whereNumber('id');
+    Route::get('purchases', [BuyApi::class, 'purchases']);
+    Route::get('purchases/{id}', [BuyApi::class, 'purchase'])->whereNumber('id');
+});
+$may('buy')->group(function (): void {
+    Route::post('suppliers', [BuyApi::class, 'saveSupplier']);
+    Route::post('orders', [BuyApi::class, 'saveOrder']);
+    Route::post('orders/{id}/step', [BuyApi::class, 'orderStep'])->whereNumber('id');
+    Route::post('orders/{id}/link', [BuyApi::class, 'orderLink'])->whereNumber('id');
+    Route::post('purchases/look', [BuyApi::class, 'look']);
+    Route::post('purchases', [BuyApi::class, 'take']);
+    Route::post('purchases/quick', [BuyApi::class, 'quick']);
+    Route::post('purchases/back', [BuyApi::class, 'back']);
+    Route::post('offers', [BuyApi::class, 'offers']);
+});
+$may('supplier.pay')->group(function (): void {
+    Route::get('debts', [BuyApi::class, 'debts']);
+    Route::post('debts/pay', [BuyApi::class, 'pay']);
+    Route::post('cheques/{id}', [BuyApi::class, 'cheque'])->whereNumber('id');
 });

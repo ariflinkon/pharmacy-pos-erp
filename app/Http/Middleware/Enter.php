@@ -17,6 +17,8 @@ final class Enter
 
     public const DEVICE = 'ph_dev';
 
+    public const ADMIN = 'ph_admin';
+
     public function handle(Request $request, Closure $next, string $right = 'any'): mixed
     {
         [$login, $device, $byHeader] = self::tokens($request);

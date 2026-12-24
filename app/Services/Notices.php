@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Support\Roles;
 use App\Support\Shop;
-use Illuminate\Support\Facades\DB;
 
 /** Things that need somebody. One key is one notice: it is not said twice. */
 final class Notices
@@ -15,7 +14,7 @@ final class Notices
         $row = ['level' => $level, 'bn' => mb_substr($bn, 0, 500), 'en' => mb_substr($en, 0, 500), 'to' => $to, 'amount' => $amount, 'roles' => $roles === null ? null : json_encode($roles)];
         $have = Shop::table('notices')->where('key', $key)->first();
         if ($have === null) {
-            DB::table('notices')->insertOrIgnore(['shop_id' => Shop::id(), 'key' => $key, 'at' => now()] + $row);
+            Shop::insertOnce('notices', ['key' => $key, 'at' => now()] + $row);
         } elseif ($have->done_at === null) {
             Shop::table('notices')->where('id', $have->id)->update($row);
         }

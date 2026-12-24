@@ -80,6 +80,7 @@ class IsolationTest extends TestCase
         $token = $this->tokens['owner'.Shop::staff()->id];
         $this->getJson('/api/v1/me', ['Authorization' => "Bearer $token.$this->deviceToken", 'X-PH-Branch' => (string) $branch])->assertNotFound();
         // And the database itself does not let a row of one shop name a row of another.
+        $this->enterShop($this->shop);
         $this->expectException(\Illuminate\Database\QueryException::class);
         Shop::insert('stock', ['branch_id' => Shop::branch(), 'batch_id' => $b, 'product_id' => $p, 'place' => 'shelf', 'qty' => 1, 'changed_at' => now()]);
     }
