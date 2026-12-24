@@ -201,7 +201,7 @@ final class Buying
     {
         $x = Shop::get('purchases', $id);
         $cost = Roles::may('cost');
-        $lines = Shop::table('purchase_lines')->join('products', 'products.id', '=', 'purchase_lines.product_id')->join('batches', 'batches.id', '=', 'purchase_lines.batch_id')->where('purchase_id', $id)
+        $lines = Shop::table('purchase_lines')->join('products', 'products.id', '=', 'purchase_lines.product_id')->join('batches', 'batches.id', '=', 'purchase_lines.batch_id')->where('purchase_lines.purchase_id', $id)
             ->get(['purchase_lines.*', 'products.name', 'products.strength', 'products.form', 'batches.batch_no', 'batches.exp', 'batches.strip_size', 'batches.pack'])->map(fn (object $l): array => array_diff_key((array) $l, ['shop_id' => 1] + ($cost ? [] : ['price' => 1, 'cost' => 1, 'discount_bp' => 1, 'vat' => 1])))->all();
         $out = (array) $x + ['supplier' => Shop::get('suppliers', $x->supplier_id)->name, 'lines' => $lines, 'files' => Files::of('purchase', $id)];
         $out['warnings'] = json_decode($x->warnings ?? '[]', true);

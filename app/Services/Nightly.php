@@ -72,7 +72,7 @@ final class Nightly
         return $bad;
     }
 
-    private static function shop(): void
+    public static function shop(): void
     {
         Care::holdExpired();
         Compliance::remindPapers();
@@ -84,7 +84,7 @@ final class Nightly
         $wrong = self::differences();
         if ($wrong !== []) {
             // It is never put right by itself. A person must see what happened first.
-            Notices::add('ledger:'.self::today(), 1, 'খাতার সঙ্গে '.count($wrong).'টি জায়গায় অমিল পাওয়া গেছে। সাপোর্টে জানান।', count($wrong).' figures differ from the ledger. Tell support.', 'accounts/books', 0, ['owner', 'accountant']);
+            Notices::add('ledger:'.self::today(), 1, 'খাতার সঙ্গে '.Say::bn(count($wrong)).'টি জায়গায় অমিল পাওয়া গেছে। সাপোর্টে জানান।', count($wrong).' figures differ from the ledger. Tell support.', 'accounts/books', 0, ['owner', 'accountant']);
             \Illuminate\Support\Facades\Log::error('Ledger differs', ['shop' => Shop::id(), 'what' => array_slice($wrong, 0, 20)]);
         }
         foreach (Shop::table('branches')->where('active', true)->pluck('id') as $branch) {
@@ -93,7 +93,7 @@ final class Nightly
                 $tomorrow = (int) date('w', strtotime(Shop::today().' +1 day'));
                 foreach (Reorder::list()['groups'] as $g) {
                     if (in_array($tomorrow, (array) $g['visit_days'], true)) {
-                        Notices::add('visit:'.Shop::branch().":{$g['supplier_id']}:".Shop::today(), 3, "কাল {$g['supplier']}-এর প্রতিনিধি আসবেন। ".count($g['lines']).'টি ওষুধের অর্ডার তৈরি আছে।', "{$g['supplier']} comes tomorrow. ".count($g['lines']).' medicines are ready to order.', 'buy', 0, ['owner', 'manager', 'store']);
+                        Notices::add('visit:'.Shop::branch().":{$g['supplier_id']}:".Shop::today(), 3, "কাল {$g['supplier']}-এর প্রতিনিধি আসবেন। ".Say::bn(count($g['lines'])).'টি ওষুধের অর্ডার তৈরি আছে।', "{$g['supplier']} comes tomorrow. ".count($g['lines']).' medicines are ready to order.', 'buy', 0, ['owner', 'manager', 'store']);
                     }
                 }
             }, (int) $branch);

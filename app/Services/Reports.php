@@ -256,7 +256,7 @@ final class Reports
         if ($cost) {
             $week = Calc::addDays(Shop::day(), 7);
             $pay = array_filter(Buying::debts(), fn (array $d): bool => $d['due_on'] !== null && $d['due_on'] <= $week);
-            $pay !== [] && $list[] = ['key' => 'pay', 'amount' => array_sum(array_column($pay, 'left')), 'bn' => 'এই সপ্তাহে '.count(array_unique(array_column($pay, 'supplier_id'))).'টি কোম্পানিকে দিতে হবে', 'en' => 'To be paid to companies this week', 'to' => 'buy/suppliers'];
+            $pay !== [] && $list[] = ['key' => 'pay', 'amount' => array_sum(array_column($pay, 'left')), 'bn' => 'এই সপ্তাহে '.Say::bn(count(array_unique(array_column($pay, 'supplier_id')))).'টি কোম্পানিকে দিতে হবে', 'en' => 'To be paid to companies this week', 'to' => 'buy/suppliers'];
         }
         foreach (Notices::mine(60) as $n) {
             $n['level'] === 1 && $list[] = ['key' => $n['key'], 'amount' => $n['amount'], 'bn' => $n['bn'], 'en' => $n['en'], 'to' => $n['to'], 'urgent' => true];

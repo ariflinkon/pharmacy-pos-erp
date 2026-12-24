@@ -16,7 +16,7 @@ return new class extends Migration
             $t->boolean('active')->default(true);
         });
         Tenant::create('customers', function (Blueprint $t): void {     // one phone, one family, one account of dues
-            $t->string('kind', 10)->default('person');                  // person, institution
+            $t->string('kind', 12)->default('person');                  // person, institution
             $t->text('name')->nullable();                               // encrypted
             $t->text('phone')->nullable();                              // encrypted
             $t->string('phone_hash', 64)->nullable();
