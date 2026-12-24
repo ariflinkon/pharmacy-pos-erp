@@ -88,6 +88,14 @@ final class Catalog
         return DB::table('products')->where('medicine_id', $medicine)->update($set);
     }
 
+    /** Shops that had one entry of the central list now have the other, unless they have both already. */
+    public static function follow(int $from, int $into): void
+    {
+        DB::table('products')->where('medicine_id', $from)->whereNotIn('shop_id', DB::table('products')->where('medicine_id', $into)->select('shop_id'))->update(['medicine_id' => $into, 'changed_at' => now()]);
+        DB::table('products')->where('medicine_id', $from)->update(['medicine_id' => null]);
+        self::spread($into);
+    }
+
     /** What the law asks for: null means the class is not known, and then a medicine is treated as one that needs a prescription. */
     public static function needsRx(object $product): bool
     {
@@ -99,10 +107,17 @@ final class Catalog
         if ($product->vat_bp !== null) {
             return (int) $product->vat_bp;
         }
-        $law = Platform::law('vat', Shop::day());
         $medicine = in_array($product->kind, ['allopathic', 'unani', 'ayurvedic', 'herbal', 'homeopathic'], true);
 
-        return (int) ($law->value[$medicine ? 'medicine_bp' : 'other_bp'] ?? 0);
+        return self::vat()[$medicine ? 'medicine_bp' : 'other_bp'];
+    }
+
+    /** Nothing for a shop without a VAT registration number. @return array{medicine_bp: int, other_bp: int} */
+    public static function vat(): array
+    {
+        $law = blank(json_decode(Shop::row()->identity ?? '{}', true)['bin'] ?? null) ? null : Platform::law('vat', Shop::day());
+
+        return ['medicine_bp' => (int) ($law->value['medicine_bp'] ?? 0), 'other_bp' => (int) ($law->value['other_bp'] ?? 0)];
     }
 
     /** Checks and shapes what somebody typed for a product. @param array<string, mixed> $in @return array<string, mixed> */

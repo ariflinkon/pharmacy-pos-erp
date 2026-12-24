@@ -15,7 +15,10 @@ final class Platform
     /** The signal colours of the counter are not here on purpose: they carry a meaning for safety. */
     public const BRAND = ['name' => 'ফার্মেসি কাউন্টার', 'name_en' => 'Pharmacy Counter', 'colour' => '#007A5E', 'colour_dark' => '#5CC9A7', 'font' => 'anek', 'pictures' => []];
 
-    public const FONTS = ['anek' => 'Anek Bangla', 'store' => 'Font of the store'];
+    public const FONTS = ['anek' => 'Anek Bangla'];
+
+    /** Parts that can be turned off for every shop at once when something is wrong with them. Nothing of law or safety is here. */
+    public const SWITCHES = ['order_page' => true, 'reader' => true, 'training' => true];
 
     public const PLANS = ['starter', 'pro', 'chain'];
 
@@ -50,6 +53,23 @@ final class Platform
         }
 
         return $row;
+    }
+
+    /** @return array<string, bool> */
+    public static function switches(): array
+    {
+        return array_replace(self::SWITCHES, (array) self::get('switches', []));
+    }
+
+    public static function turn(string $name, bool $on): void
+    {
+        isset(self::SWITCHES[$name]) || throw Fail::missing('switches');
+        self::put('switches', [$name => $on] + self::switches());
+    }
+
+    public static function needOn(string $name): void
+    {
+        self::switches()[$name] || throw new Fail('SWITCHED_OFF', 'এই সুবিধা এখন সাময়িকভাবে বন্ধ আছে।', 'This is switched off for now.', 503);
     }
 
     // ------------------------------------------------------------------ brand

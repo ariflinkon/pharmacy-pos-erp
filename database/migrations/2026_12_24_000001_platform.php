@@ -125,11 +125,12 @@ return new class extends Migration
         });
         Schema::create('announcements', function (Blueprint $t): void {
             $t->id();
-            $t->string('kind', 12);                                     // news, banned, recall
+            $t->string('kind', 12);                                     // news, banned, recall, price
             $t->string('text_bn', 1000);
             $t->string('text_en', 1000)->nullable();
             $t->foreignId('medicine_id')->nullable()->constrained();
             $t->string('batch_no', 60)->nullable();
+            $t->bigInteger('mrp')->nullable();                          // of one pack, for kind price
             $t->string('source', 500)->nullable();
             $t->dateTime('starts_at');
             $t->dateTime('ends_at')->nullable();

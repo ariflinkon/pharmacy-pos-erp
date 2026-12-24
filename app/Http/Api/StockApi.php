@@ -20,6 +20,7 @@ use App\Support\Roles;
 use App\Support\Shop;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 /** The shelves, what expires, counting, the fridge, recalls and other branches. */
 final class StockApi
@@ -255,7 +256,9 @@ final class StockApi
 
     public function prices(): array
     {
-        return ['products' => Buying::prices(), 'companies' => Shop::table('products')->whereNotNull('company')->where('active', true)->distinct()->orderBy('company')->pluck('company')->all()];
+        $news = DB::table('announcements')->join('medicines', 'medicines.id', '=', 'announcements.medicine_id')->where('announcements.kind', 'price')->where('ends_at', '>', now())->whereIn('medicine_id', Shop::table('products')->whereNotNull('medicine_id')->select('medicine_id'))->orderByDesc('announcements.id')->limit(100)->get(['text_bn as bn', 'text_en as en', 'announcements.mrp', 'announcements.source', 'starts_at', 'medicine_id'])->all();
+
+        return ['news' => $news, 'products' => Buying::prices(), 'companies' => Shop::table('products')->whereNotNull('company')->where('active', true)->distinct()->orderBy('company')->pluck('company')->all()];
     }
 
     public function reprice(Request $r): array

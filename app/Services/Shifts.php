@@ -72,7 +72,7 @@ final class Shifts
             Shop::table('shifts')->where('id', $id)->update(['closed_at' => now(), 'counted' => $counted, 'counted_other' => json_encode((object) $other), 'expected' => $should, 'difference' => $difference, 'reason' => $reason, 'handed_to' => $handTo === null ? null : Shop::get('staff', $handTo)->id]);
             Audit::add('shift.close', 'shifts', $id, null, ['counted' => $counted, 'expected' => $should], $reason);
             if ($difference !== 0) {
-                Notices::add("shift:$id", 2, "শিফটে ".Say::taka(abs($difference)).($difference < 0 ? ' কম' : ' বেশি').": ".Shop::get('staff', $shift->staff_id)->name, 'A shift was '.($difference < 0 ? 'short' : 'over').' by '.Say::taka(abs($difference), 'en').'.', 'accounts/day', abs($difference), ['owner', 'manager']);
+                Notices::add("shift:$id", 2, "শিফটে ".Say::taka(abs($difference)).($difference < 0 ? ' কম' : ' বেশি').": ".Shop::get('staff', $shift->staff_id)->name, 'A shift was '.($difference < 0 ? 'short' : 'over').' by '.Say::taka(abs($difference), 'en').'.', 'accounts', abs($difference), ['owner', 'manager']);
             }
 
             return self::show($id);

@@ -99,7 +99,7 @@ final class Books
             $day = substr($day, 0, 8).'01';
         }
 
-        return max($day, min($day, Shop::day()));
+        return $day;
     }
 
     /** The drawer of a counter, the MFS account of a branch, or the shop's own when the branch has none. */

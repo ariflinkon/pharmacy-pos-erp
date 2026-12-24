@@ -29,6 +29,7 @@ class IsolationTest extends TestCase
         'Services/Catalog.php',                                         // spreads a ban to all shops; insertOrIgnore with shop_id
         'Services/Stock.php', 'Services/Notices.php',                   // insertOrIgnore with shop_id
         'Services/Nightly.php',                                         // a sub-query that carries shop_id
+        'Http/WebPages.php',                                            // ends the login whose token it holds
         'Services/Links.php',                                           // the token of a public link tells which shop it is
         'Services/Backup.php',                                          // compares whole databases
         'Services/Admin.php',                                           // counts of the super admin, no patient data
@@ -49,9 +50,13 @@ class IsolationTest extends TestCase
     public function test_every_address_names_the_right_it_needs(): void
     {
         foreach (Route::getRoutes() as $route) {
-            if (str_starts_with($route->uri(), 'api/v1/') && ! in_array($route->uri(), ['api/v1/boot', 'api/v1/pin', 'api/v1/pair'], true)) {
+            $path = '/'.preg_replace(['/\{(key|book|kind|subject)\}/', '/\{\w+\}/'], ['sales', '1'], $route->uri());
+            if (str_starts_with($route->uri(), 'api/v1/admin/')) {
+                $this->assertContains('admin', $route->gatherMiddleware());
+                $this->json($route->methods()[0], $path, [], ['X-PH' => '1'])->assertUnauthorized();
+            } elseif (str_starts_with($route->uri(), 'api/v1/') && ! in_array($route->uri(), ['api/v1/boot', 'api/v1/pin', 'api/v1/pair'], true)) {
                 $this->assertNotEmpty(array_filter($route->gatherMiddleware(), fn ($m): bool => is_string($m) && str_starts_with($m, 'enter:')), $route->uri().' needs no right.');
-                $this->json($route->methods()[0], '/'.preg_replace('/\{\w+\}/', '1', $route->uri()), [], ['X-PH' => '1'])->assertUnauthorized();
+                $this->json($route->methods()[0], $path, [], ['X-PH' => '1'])->assertUnauthorized();
             }
         }
     }

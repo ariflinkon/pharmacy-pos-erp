@@ -22,7 +22,7 @@
         <env name="APP_KEY" value="base64:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI="/>
         <env name="PATIENT_KEY" value="YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY="/>
         <env name="TOOL_SECRET" value="test-secret-0123456789abcdef0123456789"/>
-        <env name="BACKUP_KEY" value="test-backup-key-0123456789"/>
+        <env name="BACKUP_KEY" value="YmFja3VwLWtleS1mb3ItdGVzdHMtMzItYnl0ZXMhISE="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

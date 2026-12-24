@@ -78,6 +78,10 @@ final class Door
         }
         $shop = DB::table('shops')->find($row->shop_id);
         $paired = self::device($device);
+        // In the practice shop the login itself knows its counter: the device keeps its place in the real shop.
+        if ($shop->training_of !== null && $row->device_id !== null) {
+            $paired = DB::table('devices')->where(['id' => $row->device_id, 'shop_id' => $shop->id])->first();
+        }
         // A device of another shop on the same computer says nothing here.
         $paired = $paired !== null && (int) $paired->shop_id === (int) $shop->id ? $paired : null;
         if ($row->device_id !== null && $paired?->id !== $row->device_id) {
@@ -182,7 +186,7 @@ final class Door
         Audit::add('staff.pin', 'staff', $staff);
     }
 
-    /** Leaving the job closes the door at once. */
+    /** Ends every login of somebody, on every device. */
     public static function shut(int $staff): void
     {
         Shop::table('logins')->where('staff_id', $staff)->delete();

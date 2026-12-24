@@ -52,6 +52,63 @@ final class Nightly
         return $out;
     }
 
+    /** Once a night for every shop. One shop that fails does not stop the others. */
+    public static function run(): int
+    {
+        $bad = 0;
+        foreach (DB::table('shops')->pluck('id') as $id) {
+            try {
+                Shop::within((int) $id, self::shop(...));
+            } catch (\Throwable $e) {
+                $bad++;
+                report($e);
+            }
+        }
+        DB::table('sso_states')->where('at', '<', now()->subDay())->delete();
+        DB::table('admin_sessions')->where('expires_at', '<', now())->delete();
+        Links::clean();
+        Backup::clean();
+
+        return $bad;
+    }
+
+    private static function shop(): void
+    {
+        Care::holdExpired();
+        Compliance::remindPapers();
+        Money::remindRegular();
+        foreach (Shop::table('files')->where('delete_after', '<', now())->get() as $file) {
+            Files::delete($file);
+        }
+        Shop::table('logins')->where('expires_at', '<', now())->delete();
+        $wrong = self::differences();
+        if ($wrong !== []) {
+            // It is never put right by itself. A person must see what happened first.
+            Notices::add('ledger:'.self::today(), 1, 'খাতার সঙ্গে '.count($wrong).'টি জায়গায় অমিল পাওয়া গেছে। সাপোর্টে জানান।', count($wrong).' figures differ from the ledger. Tell support.', 'accounts/books', 0, ['owner', 'accountant']);
+            \Illuminate\Support\Facades\Log::error('Ledger differs', ['shop' => Shop::id(), 'what' => array_slice($wrong, 0, 20)]);
+        }
+        foreach (Shop::table('branches')->where('active', true)->pluck('id') as $branch) {
+            Shop::within(Shop::id(), function (): void {
+                // The order for a company is ready the day before its representative comes (F069).
+                $tomorrow = (int) date('w', strtotime(Shop::today().' +1 day'));
+                foreach (Reorder::list()['groups'] as $g) {
+                    if (in_array($tomorrow, (array) $g['visit_days'], true)) {
+                        Notices::add('visit:'.Shop::branch().":{$g['supplier_id']}:".Shop::today(), 3, "কাল {$g['supplier']}-এর প্রতিনিধি আসবেন। ".count($g['lines']).'টি ওষুধের অর্ডার তৈরি আছে।', "{$g['supplier']} comes tomorrow. ".count($g['lines']).' medicines are ready to order.', 'buy', 0, ['owner', 'manager', 'store']);
+                    }
+                }
+            }, (int) $branch);
+        }
+        foreach (Shop::table('saved_reports')->whereNotNull('every')->get() as $r) {
+            $due = match ($r->every) {
+                'day' => true, 'week' => (int) date('w', strtotime(Shop::today())) === (int) $r->on, 'month' => (int) substr(Shop::today(), 8) === max(1, (int) $r->on), default => false
+            };
+            if ($due) {
+                Notices::add("report:$r->id:".Shop::today(), 3, "রিপোর্ট তৈরি: $r->name", "Report ready: $r->name", "owner/reports?own=$r->id", 0, ['owner']);
+                Shop::table('saved_reports')->where('id', $r->id)->update(['last_at' => now()]);
+            }
+        }
+    }
+
     public static function today(): string
     {
         return Calc::day(now()->timestamp);

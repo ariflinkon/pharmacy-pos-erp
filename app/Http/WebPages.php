@@ -16,8 +16,9 @@ use Illuminate\Support\Facades\DB;
 final class WebPages
 {
     /** Every page of the app is this one page; what it shows follows from the address. */
-    public function app(): Response
+    public function app(Request $r): Response
     {
+        $r->is('api/*', 'site/*', 'build/*') && abort(404);
         [$js, $css] = self::built();
 
         return response()->view('app', ['brand' => Platform::face(), 'js' => $js, 'css' => $css])->header('Cache-Control', 'no-cache');
@@ -74,8 +75,16 @@ final class WebPages
     {
         Site::ready() || throw new Fail('NOT_SET_UP', 'মূল ওয়েবসাইটের সঙ্গে সংযোগ সেট করা হয়নি।', 'The link to the main website is not set up.', 503);
         $back = (string) $r->query('back');
+        // The website sends a customer here with their number. Somebody else who is still signed in at this browser goes out first.
+        $token = $r->cookie(Enter::LOGIN);
+        $token === null || DB::table('logins')->where('token', hash('sha256', $token))->delete();
 
         return redirect()->away(Site::openUrl('app', preg_match('#^[a-z][a-z0-9/_-]{0,80}$#', $back) ? $back : null));
+    }
+
+    public function adminLogin()
+    {
+        return redirect()->away(Site::openUrl('admin'));
     }
 
     public function sso(Request $r)
@@ -92,10 +101,8 @@ final class WebPages
         $account = (int) $in['user']['id'];
         $staff = Door::owner($account);
         if ($staff === null) {
-            $in['access'] !== null || throw new Fail('NO_PACKAGE', 'আগে একটি প্যাকেজ বা ফ্রি ট্রায়াল নিন।', 'Take a package or a free trial first.', 402);
-            Door::makeShop((string) ($in['user']['name'] ?? 'আমার ফার্মেসি'), $account, (string) ($in['user']['name'] ?? 'মালিক'));
-            $staff = Door::owner($account);
-            $in['back'] = 'owner/settings';
+            // The website asks for the name and address of the pharmacy, or offers the packages, and sends them back here.
+            return redirect()->away($in['access'] === null ? Site::plansUrl() : config('pharmacy.site_url').'/tools/'.config('pharmacy.tool_code').'/start');
         }
         $token = \App\Support\Shop::within((int) $staff->shop_id, fn (): string => Door::login($staff, null));
 

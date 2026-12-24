@@ -90,7 +90,7 @@ final class DoorApi
             'branches' => Shop::table('branches')->where('active', true)->when($allowed !== null, fn ($q) => $q->whereIn('id', $allowed))->get(['id', 'name'])->all(),
             'device' => $device === null ? null : ['id' => $device->id, 'name' => $device->name, 'counter' => $device->counter_id === null ? null : (array) Shop::table('counters')->where('id', $device->counter_id)->first(['id', 'name', 'letter', 'last_memo'])],
             'package' => ['plan' => $package->plan, 'name' => $package->name, 'state' => $package->state, 'trial' => $package->trial, 'ends_at' => $package->ends_at, 'grace_until' => $package->grace_until, 'allows' => $package->allows],
-            'channels' => $channels, 'safety' => SafetyData::state(),
+            'channels' => $channels, 'off' => array_keys(array_filter(Platform::switches(), fn (bool $on): bool => ! $on)), 'safety' => SafetyData::state(),
             'news' => DB::table('announcements')->where('kind', 'news')->where('starts_at', '<=', now())->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))->orderByDesc('id')->limit(3)->get(['id', 'text_bn as bn', 'text_en as en'])->all(),
         ];
     }

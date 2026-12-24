@@ -84,6 +84,12 @@ return [
             ]) : [],
         ],
 
+        // An empty database that a backup is brought back into (docs/guides/backup-restore.md).
+        'restore' => [
+            'driver' => 'mariadb', 'host' => env('RESTORE_HOST', env('DB_HOST', '127.0.0.1')), 'port' => env('DB_PORT', '3306'), 'database' => env('RESTORE_DATABASE', 'pharmacy_restore'), 'username' => env('RESTORE_USERNAME', env('DB_USERNAME')), 'password' => env('RESTORE_PASSWORD', env('DB_PASSWORD')),
+            'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci', 'prefix' => '', 'strict' => true, 'isolation_level' => 'READ COMMITTED',
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),

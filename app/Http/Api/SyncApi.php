@@ -47,7 +47,7 @@ final class SyncApi
             'codes' => Shop::table('product_codes')->get(['code', 'product_id'])->all(), 'shelves' => Shop::table('shelves')->where('branch_id', $branch)->get(['id', 'kind', 'name', 'x', 'y', 'w', 'h', 'parent_id'])->all(),
             'places' => Shop::table('product_shelves')->join('shelves', 'shelves.id', '=', 'product_shelves.shelf_id')->where('shelves.branch_id', $branch)->get(['product_id', 'shelf_id'])->all(),
             'lookalikes' => DB::table('lookalikes')->get(['a', 'b', 'kind'])->all(), 'groups' => Shop::table('groups')->where('active', true)->get(['id', 'name', 'kind', 'discount_bp'])->all(),
-            'discounts' => Shop::table('discounts')->where('active', true)->get(['scope', 'value', 'bp', 'starts', 'ends'])->all(), 'vat' => \App\Services\Platform::law('vat', Shop::day())->value ?? ['medicine_bp' => 0, 'other_bp' => 0],
+            'discounts' => Shop::table('discounts')->where('active', true)->get(['scope', 'value', 'bp', 'starts', 'ends'])->all(), 'vat' => \App\Services\Catalog::vat(),
             'banned' => DB::table('medicines')->whereIn('state', ['banned', 'recalled'])->pluck('id')->all(), 'safety' => SafetyData::state(),
             'last_memo' => Shop::counterId() === null ? null : (int) Shop::get('counters', Shop::counterId())->last_memo, 'shift' => ($s = Shifts::current()) === null ? null : ['id' => $s->id, 'uuid' => $s->uuid, 'opened_at' => $s->opened_at, 'staff_id' => $s->staff_id],
             'pharmacist_on' => Shop::table('duties')->join('staff', 'staff.id', '=', 'duties.staff_id')->where(['duties.branch_id' => $branch, 'staff.pharmacist' => true])->whereIn('duties.kind', ['work', 'night'])->whereNull('duties.to_at')->exists()];

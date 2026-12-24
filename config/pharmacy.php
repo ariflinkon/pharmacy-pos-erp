@@ -11,8 +11,7 @@ return [
     // A shop that anybody may try without signing in. Set back every night.
     'demo_open' => (bool) env('DEMO_OPEN', false),
     'product_page' => env('PRODUCT_PAGE', '/pharmacy-software'),
-    'gd_reader' => env('READER_URL'),                                   // F042, F073: empty = not set up
-    'gd_reader_key' => env('READER_KEY'),
-    'mysqldump' => env('MYSQLDUMP', 'mysqldump'),
-    'mysql' => env('MYSQL_CLIENT', 'mysql'),
+    'reader' => env('READER_URL'),                                   // F042, F073: empty = not set up
+    'reader_key' => env('READER_KEY'),
+    'backup_dir' => env('BACKUP_DIR'),                                  // a folder outside the web root; empty = storage/app/backups
 ];

@@ -22,12 +22,13 @@ final class Package
     public static function of(): object
     {
         $shop = Shop::row();
+        // Practising follows the package of the real shop.
+        $shop = $shop->training_of ? DB::table('shops')->find($shop->training_of) : $shop;
         if ($shop->demo !== null) {
             return (object) ['plan' => $shop->demo, 'name' => ucfirst($shop->demo), 'state' => 'active', 'trial' => false, 'ends_at' => null, 'grace_until' => null, 'allows' => self::START[$shop->demo]];
         }
-        $owner = $shop->training_of ? DB::table('shops')->where('id', $shop->training_of)->value('owner_account') : $shop->owner_account;
 
-        return self::read(json_decode(DB::table('site_accounts')->where('id', $owner)->value('access') ?? 'null', true));
+        return self::read(json_decode(DB::table('site_accounts')->where('id', $shop->owner_account)->value('access') ?? 'null', true));
     }
 
     /** @param array<string, mixed>|null $a */
