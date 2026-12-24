@@ -258,7 +258,7 @@ function Hits({ hits, at, text, onPick, onWant, onNew }: { hits: Item[]; at: num
         return (
           <div key={h.key} id={`hit${i}`} role="option" aria-selected={i === at} className={`c-hit ${edge(kind, near)}`} onPointerDown={(e) => e.preventDefault()} onClick={() => onPick(h)}>
             <span className="cut"><span className="drug">{h.name}</span> {h.bn && <span className="small soft">{h.bn}</span>}{kind.schedule === 'controlled' && <> <span className="seal">C</span></>}</span>
-            <span className="strength">{h.strength}</span>
+            <span className={long(h.strength)}>{h.strength}</span>
             <span className="cut small soft">{h.generic}<br />{h.company}</span>
             <span className="num small">{stopped ? <span className="tag void">{t('বিক্রি বন্ধ', 'stopped')}</span> : have > 0 ? showQty(have, strip, form) : <span className="soft">{p ? t('নেই', 'none') : t('তালিকায়', 'in the list')}</span>}</span>
             <span className="num">{rows[0] ? taka(rows[0].mrp) : p?.mrp ? taka(p.mrp) : ''}</span>
@@ -311,7 +311,7 @@ function BillLine({ no, l, on, today, onFocus, onDone, onMove, onDose }: { no: n
       <div ref={row} className={`b-line ${edge(p, l.near)}`} role="row" aria-current={on || undefined} onFocus={onFocus} onClick={onFocus} data-testid="line">
         <span className="soft small">{n(no)}</span>
         <span className="cut"><span className="drug">{p.name}</span> <Marks p={p} near={l.near} />{line.insteadOf && <span className="small soft"> {t('বদলে:', 'instead of')} {products.get(line.insteadOf)?.name}</span>}</span>
-        <span className="strength" title={p.strength ?? ''}>{p.strength}</span>
+        <span className={long(p.strength)}>{p.strength}</span>
         <span className="cut small drug">{expired ? <span className="tag void">{l.stopped ? t('বন্ধ', 'stopped') : t('মেয়াদ শেষ', 'expired')}</span> : first?.batch?.batch_no}{l.parts.length > 1 && <span className="soft"> +{n(l.parts.length - 1)}</span>}</span>
         <span className={`small nowrap ${l.near ? 'amber strong' : ''}`}>{first?.batch ? mmyy(first.batch.exp) : ''}</span>
         <span className="b-qty">
@@ -333,6 +333,8 @@ function BillLine({ no, l, on, today, onFocus, onDone, onMove, onDose }: { no: n
   )
 }
 
+/** A strength is never cut short: 200 mg + 28.5 mg goes on two lines in smaller letters. */
+const long = (s?: string | null) => `strength ${(s ?? '').length > 9 ? 'long' : ''}`
 const write = (qty: number, strip: number) => { if (strip <= 1) return n(qty); const { strips, loose } = splitQty(qty, strip); return strips ? `${n(strips)}p${loose ? n(loose) : ''}` : n(loose) }
 
 function LineOpen({ l, strip, today, onDose, onDone }: { l: bills.LineView; strip: number; today: string; onDose: () => void; onDone: () => void }) {

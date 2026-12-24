@@ -119,7 +119,7 @@ textarea.input { min-height: 72px; resize: vertical }
 .warn.know { border-left-color: var(--line-strong); background: var(--paper) }
 .error { color: var(--rx) }
 .how { cursor: help; border-bottom: 1px dotted var(--line-strong) }
-dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 18px }
+dldiv.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 18px }
 dl.facts dt { color: var(--soft) }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start }
 .half { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start }
@@ -149,12 +149,13 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 .c-hit .drug { font-size: var(--t18) }
 .c-hit .strength { font-size: var(--t18); text-align: right }
 .c-bill { overflow: auto; border-right: 1px solid var(--line) }
-.b-head, .b-line { display: grid; grid-template-columns: 30px minmax(150px, 1fr) 92px 96px 68px 104px 74px 58px 92px 30px; column-gap: 8px; align-items: center; padding: 0 10px 0 14px }
+.b-head, .b-line { display: grid; grid-template-columns: 30px minmax(150px, 1fr) 100px 92px 66px 104px 74px 58px 90px 30px; column-gap: 8px; align-items: center; padding: 0 10px 0 14px }
 .b-head { height: 28px; font-size: var(--t13); color: var(--soft); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--sheet); z-index: 2 }
 .b-line { height: 44px; border-bottom: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--mark, transparent); animation: come .14s ease-out }
 .b-line[aria-current] { background: var(--brand-wash) }
 .b-line .drug { font-size: var(--t18); line-height: 1.1 }
-.b-line .strength { text-align: right; font-size: var(--t18); overflow: hidden; text-overflow: ellipsis }
+.b-line .strength { text-align: right; font-size: var(--t18) }
+.b-line .strength.long, .c-hit .strength.long { font-size: var(--t15); line-height: 1.15; white-space: normal; text-wrap: balance }
 .b-line input { width: 100%; height: 34px; border: 1px solid transparent; background: none; border-radius: 3px; padding: 0 6px; text-align: right; font-variant-numeric: tabular-nums }
 .b-line:hover input, .b-line[aria-current] input { border-color: var(--line-strong); background: var(--sheet) }
 .b-line input:focus { border-color: var(--brand); outline: 2px solid var(--brand); outline-offset: -1px }
@@ -288,7 +289,7 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 /* ---- lanes of the prescription queue */
 .lanes { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px }
 .lanes section { flex: 1 0 200px; background: var(--foil); border-radius: 4px; padding: 10px; min-height: 120px }
-.lanes section.none { flex: 0 1 130px; min-width: 110px; opacity: .75 }
+.lanes section.none { flex: 0 1 130px; min-width: 110px }
 .lanes h2 { font-size: var(--t15); margin-bottom: 8px }
 .lane-card { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 11px; margin-bottom: 8px; cursor: pointer }
 .lane-card:hover, .lane-card[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-wash) }
@@ -296,8 +297,8 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 /* ---- dues by age, figures of a supplier, from sales to profit */
 .ages-bar { display: flex; gap: 2px; height: 14px; margin-bottom: 6px }
 .ages-bar i { background: var(--soft); min-width: 3px }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 20px; border: solid var(--line); border-width: 1px 0; padding: 10px 0 }
-.facts > div { display: flex; flex-direction: column }
+div.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 20px; border: solid var(--line); border-width: 1px 0; padding: 10px 0 }
+div.facts > div { display: flex; flex-direction: column }
 .falls > div { display: grid; grid-template-columns: minmax(170px, 240px) minmax(80px, 1fr) 130px 64px; gap: 14px; padding: 7px 0; align-items: center; border-bottom: 1px solid var(--line) }
 .falls > div:last-child { border-bottom: 0 }
 .falls .sum { font-weight: 600 }
@@ -341,3 +342,27 @@ button.found:hover { border-color: var(--brand) }
 .facing .hello, .facing div.end:not(.num) { margin: auto; text-align: center; font-size: var(--t40) }
 .only-touch { display: none }
 @media (pointer: coarse) { .only-touch { display: inline-flex } .c-find kbd { display: none } }
+
+.sheet.pad > h2 { padding: 0; border: 0 }
+.page-head select, .row > select { width: auto }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.shell { grid-template-columns: minmax(0, 1fr) }
+.c-find input { min-width: 0 }
+@media (max-width: 720px) {
+  .shell > header, .shell > div, .tabs { min-width: 0; max-width: 100vw }
+  .bar-shop { flex: 1 1 0; min-width: 0; overflow: hidden }
+  .bar-end { flex: 0 0 auto }
+  .bar-end button { padding-inline: 12px }
+  .bar-end .cut { max-width: 84px !important }
+}
+
+@media (max-width: 720px) {
+  .b-line { grid-template-columns: minmax(0, 1fr) 92px 84px 44px; row-gap: 0 }
+  .b-line > * { grid-row: 1 / span 2 }
+  .b-line > :nth-child(2) { grid-row: 1; grid-column: 1; align-self: end; white-space: normal }
+  .b-line > :nth-child(3) { grid-row: 2; grid-column: 1; align-self: start; text-align: left; font-size: var(--t15) }
+  .b-line > :nth-child(6) { grid-column: 2 } .b-line > :nth-child(9) { grid-column: 3 } .b-line > :nth-child(10) { grid-column: 4 }
+  .only-touch .btn { margin-right: 8px; min-height: 44px }
+}
+@media (max-width: 720px) { .bay.empty .bay-items { min-height: 14px } }
+.tabs { position: relative }

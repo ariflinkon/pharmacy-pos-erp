@@ -263,6 +263,6 @@ final class Reports
         }
         usort($list, fn (array $a, array $b): int => [(int) ($b['urgent'] ?? false), $b['amount']] <=> [(int) ($a['urgent'] ?? false), $a['amount']]);
 
-        return array_slice($list, 0, 5);
+        return array_map(fn (array $x): array => ['bn' => Say::counts($x['bn'])] + $x, array_slice($list, 0, 5));
     }
 }

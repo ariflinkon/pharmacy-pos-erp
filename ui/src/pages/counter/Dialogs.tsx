@@ -10,6 +10,7 @@ import { may, useSession } from '../../lib/session'
 import { queue } from '../../lib/sync'
 import type { Bill, Customer, Line, Patient } from '../../lib/types'
 import { Drug } from '../../ui/Drug'
+import { Day } from '../../ui/more'
 import { Btn, Check, Dialog, Field, Money, Percent, Pick, Problem, say, Text, useLater, useWork, Whole } from '../../ui/kit'
 
 // ---------------------------------------------------------------------- F4
@@ -184,7 +185,7 @@ export function RxDialog({ bill, view, onClose, onDone }: { bill: Bill; view: Bi
         <Field label={t('চিকিৎসকের নাম', 'Doctor')}><Text value={rx.doctor} onChange={(v) => { const k = known.find((d) => d.name === v); setRx({ ...rx, doctor: v, bmdc: k?.bmdc ?? rx.bmdc }) }} list="doctors" autoFocus /><datalist id="doctors">{known.map((d) => <option key={d.name + d.bmdc} value={d.name}>{d.bmdc}</option>)}</datalist></Field>
         <Field label={strict ? t('BMDC নম্বর (নিয়ন্ত্রিত ওষুধে লাগবেই)', 'BMDC number (needed for a controlled medicine)') : t('BMDC নম্বর', 'BMDC number')}><Text value={rx.bmdc} onChange={(v) => setRx({ ...rx, bmdc: v })} /></Field>
         <Field label={t('রোগীর নাম', 'Patient')}><Text value={rx.patient} onChange={(v) => setRx({ ...rx, patient: v })} /></Field>
-        <Field label={t('প্রেসক্রিপশনের তারিখ', 'Date on the prescription')}><Text type="date" value={rx.date} max={today} onChange={(v) => setRx({ ...rx, date: v })} /></Field>
+        <Field label={t('প্রেসক্রিপশনের তারিখ', 'Date on the prescription')}><Day value={rx.date || null} onChange={(d) => { const v = d ?? ''; setRx({ ...rx, date: v }) }} /></Field>
       </div>
       {old && <p className="amber small">{t(`তারিখ ${date(rx.date)}, এক মাসের বেশি পুরোনো।`, `Dated ${date(rx.date)}, more than a month old.`)}</p>}
       {view.needRx.map((p) => (

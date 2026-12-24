@@ -55,4 +55,4 @@ Artisan::command('pharmacy:restore {file} {--connection=restore}', function (str
     return 0;
 })->purpose('Fill an empty, migrated database from a backup file');
 
-Artisan::command('pharmacy:demo', fn () => Demo::make($this))->purpose('Make the two demo shops with three months of invented data (local only)');
+Artisan::command('pharmacy:demo {--days=92 : how many days the shops have been open}', fn () => Demo::make($this, max(10, (int) $this->option('days'))))->purpose('Make the two demo shops with three months of invented data (local only)');

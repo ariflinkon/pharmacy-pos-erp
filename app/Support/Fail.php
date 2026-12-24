@@ -10,6 +10,7 @@ final class Fail extends RuntimeException
     /** @param array<string, mixed> $data */
     public function __construct(public string $why, public string $bn, public string $en, public int $status = 422, public array $data = [])
     {
+        $this->bn = \App\Services\Say::counts($bn);
         parent::__construct($en);
     }
 

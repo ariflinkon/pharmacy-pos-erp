@@ -69,6 +69,17 @@ final class Reader
             throw new Fail('READER', 'ছবি পড়া গেল না। হাতে লিখে তুলুন।', 'The picture could not be read. Write it by hand.', 502);
         }
 
-        return array_values(array_map(fn (array $l): array => array_map(fn (mixed $v): string|float|null => is_numeric($v) ? (float) $v : (is_string($v) ? mb_substr($v, 0, 200) : null), array_intersect_key($l, array_flip([...array_keys(self::HEADS), 'strength', 'qty', 'dose', 'days', 'sure']))), array_slice(array_filter((array) $a, is_array(...)), 0, 200)));
+        $out = [];
+        foreach (array_slice(array_filter((array) $a, is_array(...)), 0, 200) as $l) {
+            $line = [];
+            foreach (array_intersect_key($l, array_flip([...array_keys(self::HEADS), 'strength', 'qty', 'dose', 'days', 'sure'])) as $k => $v) {
+                // A batch 0012 and a dose 011 are words, not numbers.
+                $word = in_array($k, ['name', 'batch_no', 'exp', 'strength', 'dose'], true);
+                $line[$k] = ! is_scalar($v) ? null : ($word ? mb_substr((string) $v, 0, 200) : (is_numeric($v) ? (float) $v : null));
+            }
+            $out[] = $line;
+        }
+
+        return $out;
     }
 }

@@ -5,7 +5,7 @@ import { products } from '../../lib/data'
 import { date, n, showQty, t, time } from '../../lib/lang'
 import { qrSvg } from '../../lib/print'
 import { go, query } from '../../lib/route'
-import { may } from '../../lib/session'
+import { may, setting } from '../../lib/session'
 import type { Product } from '../../lib/types'
 import { parseQty } from '../../domain/calc'
 import { Drug } from '../../ui/Drug'
@@ -80,7 +80,14 @@ function NewRx({ onClose, onMade }: { onClose: () => void; onMade: (id: number) 
 export function OneRx({ id, onClose }: { id: number; onClose: () => void }) {
   const of = useLoad<Rx>(`prescriptions/${id}`)
   const work = useWork()
+  const [seen, setSeen] = useState<Guess[]>([])
+  const [taken, setTaken] = useState<Guess | null>(null)
   const x = of.data
+  const read = () => work.run(async () => {
+    const a = await post<{ lines: Omit<Guess, 'key'>[] }>(`prescriptions/${id}/read`)
+    setSeen(a.lines.map((l) => ({ ...l, key: uuid() })))
+    if (!a.lines.length) say(t('ছবি থেকে কিছু পড়া যায়নি। হাতে লিখুন।', 'Nothing could be read. Write it by hand.'))
+  })
   const line = (body: object) => work.run(async () => of.set(await post(`prescriptions/${id}/lines`, body)))
   const step = (to: string) => work.run(async () => {
     let note: string | null = null
@@ -111,7 +118,14 @@ export function OneRx({ id, onClose }: { id: number; onClose: () => void }) {
           <tr key={l.id}><td className="small">{l.written}</td><td>{l.name ? <><Drug p={{ name: l.name, strength: l.strength }} /><div className="small soft drug">{l.generic}</div></> : canEdit ? <div style={{ minWidth: 190 }}><FindProduct onPick={(p) => line({ line: l.id, product_id: p.id })} /></div> : <span className="amber">{t('মেলানো হয়নি', 'not matched')}</span>}</td>
             <td className="small">{l.dose ? n([...l.dose].join('+')) : ''}{l.days ? t(`, ${n(l.days)} দিন`, `, ${l.days} days`) : ''}{l.meal && l.dose ? `, ${MEALS().find((m) => m[0] === l.meal)?.[1] ?? ''}` : ''}</td><td className="num">{showQty(l.qty, l.strip_size ?? 1, l.form)}</td><td className="num">{l.given ? showQty(l.given, l.strip_size ?? 1, l.form) : ''}</td>
             {canEdit && <td className="num"><button type="button" className="x" aria-label={t('লাইন সরান', 'Remove the line')} onClick={() => line({ line: l.id, drop: true })}>×</button></td>}</tr>))}</Table>}
-        {canEdit && <AddLine onAdd={line} />}
+        {canEdit && setting('reader_on') && x.files.length > 0 && <div className="col">
+          <div><Btn onClick={read} disabled={work.busy}>{t('ছবি থেকে পড়ুন', 'Read the picture')}</Btn> <span className="small soft">{t('প্রতিটি লাইন ছবির সঙ্গে মিলিয়ে একটি একটি করে নিন।', 'Compare each line with the picture and take them one by one.')}</span></div>
+          {seen.length > 0 && <Table head={[t('পড়া হয়েছে', 'What was read'), t('নিয়ম', 'How to take'), t('কতটা নিশ্চিত', 'How certain'), '']}>{seen.map((g) => (
+            <tr key={g.key}><td>{g.name} <b>{g.strength}</b></td><td>{[g.dose, g.days && t(`${n(g.days)} দিন`, `${g.days} days`), g.qty && t(`${n(g.qty)}টি`, `${g.qty} pieces`)].filter(Boolean).join(', ')}</td>
+              <td className={g.sure != null && g.sure >= 0.9 ? '' : 'amber'}>{g.sure == null ? t('জানা নেই, মিলিয়ে দেখুন', 'Not known, compare it') : `${n(Math.round(g.sure * 100))}%`}</td>
+              <td className="num"><Btn small onClick={() => { setTaken(g); setSeen(seen.filter((o) => o !== g)) }}>{t('নিচে বসান', 'Put it below')}</Btn> <button type="button" className="x" aria-label={t('বাদ দিন', 'Leave it out')} onClick={() => setSeen(seen.filter((o) => o !== g))}>×</button></td></tr>))}</Table>}
+        </div>}
+        {canEdit && <AddLine key={taken?.key ?? 'own'} from={taken} onAdd={line} />}
         <Problem error={work.error} />
         <details><summary>{t('কে কখন কী করেছেন', 'Who did what')}</summary>{x.steps.map((s, i) => <div key={i} className="small row"><span className="soft">{time(s.at)}</span><span>{rxState(s.to)}</span><span className="soft">{s.by}{s.note && `: ${s.note}`}</span></div>)}</details>
       </>}</Show>
@@ -119,13 +133,16 @@ export function OneRx({ id, onClose }: { id: number; onClose: () => void }) {
   )
 }
 
-function AddLine({ onAdd }: { onAdd: (l: object) => Promise<unknown> }) {
+/** What the reading service thinks a line says. A person picks the medicine and adds the line. */
+interface Guess { key: string; name?: string | null; strength?: string | null; dose?: string | number | null; days?: number | null; qty?: number | null; sure?: number | null }
+
+function AddLine({ onAdd, from }: { onAdd: (l: object) => Promise<unknown>; from?: Guess | null }) {
   const [p, setP] = useState<Product | null>(null)
-  const [written, setWritten] = useState('')
-  const [dose, setDose] = useState('')
-  const [days, setDays] = useState<number | null>(null)
+  const [written, setWritten] = useState([from?.name, from?.strength].filter(Boolean).join(' '))
+  const [dose, setDose] = useState(String(from?.dose ?? ''))
+  const [days, setDays] = useState<number | null>(from?.days ?? null)
   const [meal, setMeal] = useState<string>('after')
-  const [qty, setQty] = useState('')
+  const [qty, setQty] = useState(from?.qty ? String(from.qty) : '')
   const code = dose.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)).replace(/\D/g, '')
   const perDay = [...code].reduce((s, d) => s + Number(d), 0)
   const pieces = qty ? (parseQty(qty, p?.strip_size ?? 1, p?.box_size ?? 1)?.qty ?? 0) : perDay && days && (p?.strip_size ?? 1) > 1 ? perDay * days : 0

@@ -64,7 +64,7 @@ function Rack({ d, again }: { d: Data; again: () => void }) {
           {bays.map((bay, i) => {
             const sum = bay.items.reduce((s, b) => s + b.value, 0)
             return (
-              <section key={bay.id} className={`bay ${i === 0 ? 'past' : i <= 2 ? 'near' : ''}`} aria-label={bay.name}>
+              <section key={bay.id} className={`bay ${i === 0 ? 'past' : i <= 2 ? 'near' : ''} ${bay.items.length ? '' : 'empty'}`} aria-label={bay.name}>
                 <div className="bay-items">
                   {bay.items.map((b) => { const w = width(b.value); return (
                     <button key={key(b)} className={`box ${w < 44 ? 'tiny' : ''} ${edge(b)}`} style={{ width: w }} aria-pressed={chosen.has(key(b))} title={`${b.name} ${b.strength ?? ''}, ${b.batch_no}, ${date(b.exp)}, ${showQty(b.qty, b.strip_size, b.form)}, ${taka(b.value)}`} aria-label={`${b.name} ${b.strength ?? ''}, ${date(b.exp)}, ${showQty(b.qty, b.strip_size, b.form)}, ${taka(b.value)}`} onClick={() => toggle(b)}>

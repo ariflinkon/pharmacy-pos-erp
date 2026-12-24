@@ -18,7 +18,7 @@ use RuntimeException;
  */
 final class Demo
 {
-    public const DAYS = 92;
+    private static int $days = 92;
 
     public const PIN = '258036';
 
@@ -35,7 +35,7 @@ final class Demo
         ['Dermocort', 'Betamethal', '10 g', 'cream', 1, 'rx', 1, 1, 6000, 0.5], ['Fungidal', 'Clotrimal', '10 g', 'cream', 2, 'otc', 1, 1, 5000, 0.8], ['Bactrocin', 'Mupiral', '10 g', 'ointment', 0, 'antibiotic', 1, 1, 14000, 0.4], ['Opticin', 'Chloramphenal', '5 ml', 'drops', 3, 'antibiotic', 1, 1, 7000, 0.4], ['Nasolin', 'Xylometal', '0.1%', 'spray', 2, 'otc', 1, 1, 9500, 0.6], ['Domperin', 'Domperidal', '10 mg', 'tablet', 0, 'rx', 10, 100, 3500, 14], ['Ondanor', 'Ondansal', '8 mg', 'tablet', 1, 'rx', 10, 50, 12000, 4], ['Lactulin', 'Lactulal', '100 ml', 'solution', 2, 'otc', 1, 1, 15000, 0.5],
     ];
 
-    private const OTHER = [['ডায়াবেটিস স্ট্রিপ', 'device', 1, 1, 95000, 0.3], ['সিরিঞ্জ ৩ মিলি', 'surgical', 1, 100, 800, 6], ['সার্জিক্যাল মাস্ক', 'surgical', 1, 50, 500, 12], ['স্যানিটারি প্যাড', 'sanitary', 1, 1, 14000, 1.2], ['থার্মোমিটার', 'device', 1, 1, 18000, 0.1], ['বেবি ফুড ৩৫০ গ্রাম', 'food', 1, 1, 68000, 0.4]];
+    private const OTHER = [['গরম পানির ব্যাগ', 'device', 1, 1, 35000, 0], ['হাঁটুর সাপোর্ট', 'device', 1, 1, 42000, 0], ['ডায়াবেটিস স্ট্রিপ', 'device', 1, 1, 95000, 0.3], ['সিরিঞ্জ ৩ মিলি', 'surgical', 1, 100, 800, 6], ['সার্জিক্যাল মাস্ক', 'surgical', 1, 50, 500, 12], ['স্যানিটারি প্যাড', 'sanitary', 1, 1, 14000, 1.2], ['থার্মোমিটার', 'device', 1, 1, 18000, 0.1], ['বেবি ফুড ৩৫০ গ্রাম', 'food', 1, 1, 68000, 0.4]];
 
     private const COMPANIES = ['নমুনা ফার্মাসিউটিক্যালস', 'পদ্মা ল্যাব (নমুনা)', 'মেঘনা হেলথকেয়ার (নমুনা)', 'যমুনা ড্রাগস (নমুনা)', 'সুরমা বায়োটেক (নমুনা)', 'তিস্তা কনজিউমার (নমুনা)'];
 
@@ -45,14 +45,14 @@ final class Demo
 
     private static ?Command $out = null;
 
-    public static function make(Command $command): int
+    public static function make(Command $command, int $days): int
     {
         app()->environment('local') || throw new RuntimeException('Demo shops are made only where APP_ENV is local.');
         self::$out = $command;
         DB::table('shops')->whereNotNull('demo')->exists() && throw new RuntimeException('The demo shops are there already. Run migrate:fresh first to begin again.');
         self::medicines();
-        self::shop('শাপলা ফার্মেসি', 'Shapla Pharmacy', 'pro', ['শাপলা ফার্মেসি'], 32, 61);
-        self::shop('করতোয়া ফার্মেসি', 'Korotoa Pharmacy', 'chain', ['মিরপুর', 'ধানমন্ডি', 'উত্তরা'], 24, 62);
+        self::shop('শাপলা ফার্মেসি', 'Shapla Pharmacy', 'pro', ['শাপলা ফার্মেসি'], 32, 61, $days);
+        self::shop('করতোয়া ফার্মেসি', 'Korotoa Pharmacy', 'chain', ['মিরপুর', 'ধানমন্ডি', 'উত্তরা'], 31, 62, $days);
         $command->info('Every member of staff has the PIN '.self::PIN.'. It works only on this computer.');
 
         return 0;
@@ -65,7 +65,7 @@ final class Demo
         $old = DB::table('shops')->where('demo', 'pro')->where('name_en', 'Open Demo')->pluck('id');
         self::shop('নমুনা ফার্মেসি', 'Open Demo', 'pro', ['নমুনা ফার্মেসি'], 24, 63, 45);
         foreach ($old as $id) {
-            DB::table('logins')->where('shop_id', $id)->delete();
+            Shop::within((int) $id, fn () => Shop::table('logins')->delete());
             DB::table('shops')->where('id', $id)->update(['name_en' => 'Old Demo', 'last_used_at' => null]);
         }
         self::sweep();
@@ -123,8 +123,9 @@ final class Demo
     }
 
     /** @param list<string> $branches */
-    private static function shop(string $name, string $en, string $plan, array $branches, int $aDay, int $seed, int $days = self::DAYS): void
+    private static function shop(string $name, string $en, string $plan, array $branches, int $aDay, int $seed, int $days = 92): void
     {
+        self::$days = $days;
         mt_srand($seed);
         $real = Carbon::now();
         $today = Calc::day($real->timestamp);
@@ -233,7 +234,7 @@ final class Demo
         $this->goods($ids, $aDay);
         $this->people();
         foreach ([['drug', 'DL-NAMUNA-0001', 61], ['trade', 'TL-NAMUNA-77', 190], ['pharmacist', 'নমুনা-১২৩', 300]] as [$kind, $number, $left]) {
-            Compliance::savePaper(['kind' => $kind, 'number' => $number, 'issued_on' => Calc::addDays(Shop::today(), self::DAYS + $left - 730), 'ends_on' => Calc::addDays(Shop::today(), self::DAYS + $left)]);
+            Compliance::savePaper(['kind' => $kind, 'number' => $number, 'issued_on' => Calc::addDays(Shop::today(), self::$days + $left - 730), 'ends_on' => Calc::addDays(Shop::today(), self::$days + $left)]);
         }
         Shop::insert('regular_expenses', ['category' => 'rent', 'amount' => 800000, 'day_of_month' => 5, 'note' => 'দোকান ভাড়া']);
 
@@ -262,7 +263,7 @@ final class Demo
         }
         foreach ($this->speed as $id => $s) {
             $strip = (int) $this->products[$id]->strip_size;
-            $this->speed[$id] = $aDay * 2.5 * sqrt($s) * 100 / $run * ($strip === 1 ? 1 : 1.35 * $strip);
+            $this->speed[$id] = $aDay * 2.5 * sqrt($s) * 100 / $run * ($strip === 1 ? 1 : 2.5 * $strip);
         }
         $service = Shop::insert('products', array_merge(Catalog::clean(['name' => 'রক্তচাপ মাপা', 'kind' => 'service', 'form' => 'other', 'schedule' => 'otc']), ['mrp' => 3000, 'changed_at' => now(), 'created_at' => now(), 'updated_at' => now()]));
         $this->products[$service] = Shop::get('products', $service);
@@ -284,11 +285,11 @@ final class Demo
                 Shop::insert('product_shelves', ['product_id' => $p->id, 'shelf_id' => $p->cold ? $fridge : ($p->schedule === 'controlled' ? $locked : $shelves[intdiv($i++, 5) % 16])]);
                 if (mt_rand(1, 5) === 1 && $p->kind === 'allopathic') {
                     // A slow strip or two that expired on the way, or is about to.
-                    Opening::batch($p, ['batch_no' => $this->batchNo(), 'exp' => $this->monthEnd(Calc::addDays(Shop::today(), self::DAYS + mt_rand(-40, 20))), 'mrp' => intdiv((int) $p->mrp * 95, 100), 'pack' => $p->strip_size, 'cost' => intdiv((int) $p->mrp * 80, 100), 'qty' => mt_rand(4, 9) * $p->strip_size]);
+                    Opening::batch($p, ['batch_no' => $this->batchNo(), 'exp' => $this->monthEnd(Calc::addDays(Shop::today(), self::$days + mt_rand(-40, 20))), 'mrp' => intdiv((int) $p->mrp * 95, 100), 'pack' => $p->strip_size, 'cost' => intdiv((int) $p->mrp * 80, 100), 'qty' => mt_rand(4, 9) * $p->strip_size]);
                 }
                 // What stood in the shop on the first day. Some of it is close to its end by now, as in any shop.
                 $strips = max(2, (int) ceil($this->speed[$p->id] * 20 / $p->strip_size));
-                $left = [self::DAYS + 12, self::DAYS + 26, self::DAYS + 55, self::DAYS + 80, self::DAYS + 130, self::DAYS + 220, self::DAYS + 400][mt_rand(0, 6)];
+                $left = [self::$days + 12, self::$days + 26, self::$days + 55, self::$days + 80, self::$days + 130, self::$days + 220, self::$days + 400][mt_rand(0, 6)];
                 Opening::batch($p, ['batch_no' => $this->batchNo(), 'exp' => in_array($p->kind, ['allopathic', 'food', 'device', 'surgical'], true) ? $this->monthEnd(Calc::addDays(Shop::today(), $left)) : null, 'mrp' => (int) $p->mrp, 'pack' => $p->strip_size, 'cost' => intdiv((int) $p->mrp * 86, 100), 'qty' => $strips * $p->strip_size]);
             }
         }
@@ -385,7 +386,7 @@ final class Demo
             if (isset($lines[$p->id]) || $this->sameGeneric($lines, $p)) {
                 continue;
             }
-            $qty = $p->strip_size === 1 ? 1 : ($p->schedule === 'antibiotic' ? $p->strip_size * mt_rand(1, 2) : [4, 5, 6, 10, $p->strip_size, $p->strip_size, 2 * $p->strip_size, 2 * $p->strip_size, 3 * $p->strip_size][mt_rand(0, 8)]);
+            $qty = $p->strip_size === 1 ? 1 : ($p->schedule === 'antibiotic' ? $p->strip_size * mt_rand(1, 2) : [5, 10, $p->strip_size, 2 * $p->strip_size, 2 * $p->strip_size, 3 * $p->strip_size, 3 * $p->strip_size, 5 * $p->strip_size, 6 * $p->strip_size][mt_rand(0, 8)]);
             $lines[$p->id] = ['product_id' => $p->id, 'qty' => $qty] + (mt_rand(1, 3) === 1 && $p->kind === 'allopathic' ? ['dose' => ['code' => '101', 'per_day' => 2, 'days' => max(1, intdiv($qty, 2)), 'meal' => 'after']] : []);
         }
         $more = $roll > 90 ? ['discount_bp' => [200, 300, 500][mt_rand(0, 2)]] : [];
@@ -565,14 +566,14 @@ final class Demo
     private function today(string $today, int $branch, int $n, int $aDay, Carbon $real): void
     {
         $minutes = intdiv($real->timestamp + Calc::DHAKA, 60) % 1440;
-        // At night there is nothing to show of today, so the shop opens with one bill just now.
-        $from = min(9 * 60, max(0, $minutes - 30));
+        // Early in the morning there is nothing to show of today, so the shop opens three hours ago and has a few bills already.
+        $from = min(9 * 60, max(0, $minutes - 180));
         self::clock($today, intdiv($from, 60), $from % 60);
         $this->as('pharmacist', $branch);
         $n === 0 && Compliance::clock(true);
         $this->as('seller', $branch);
         Shifts::open(200000);
-        $bills = max(1, (int) round($aDay * min(1, max(0, $minutes - 540) / 780)));
+        $bills = max(6, (int) round($aDay * min(1, max(0, $minutes - 540) / 780)));
         for ($i = 0; $i < $bills; $i++) {
             $m = $from + intdiv(($minutes - $from) * $i, $bills);
             self::clock($today, intdiv($m, 60), $m % 60);
@@ -607,6 +608,16 @@ final class Demo
                 $i > 1 && Claims::step($claim, 'taken', ['taken_by' => 'রিপন']);
             }
         }
+        foreach ($ids as $n => $branch) {
+            // Slow medicine that will not all be sold in time, a little in each month of the year.
+            $this->as('owner', $branch);
+            $slow = array_values(array_filter($this->products, fn (object $p): bool => $p->kind === 'allopathic' && $p->schedule !== 'controlled' && ! $p->cold && $p->strip_size > 1));
+            shuffle($slow);
+            foreach (array_slice($slow, 0, $n === 0 ? 26 : 9) as $i => $p) {
+                Opening::batch($p, ['batch_no' => $this->batchNo(), 'exp' => $this->monthEnd(date('Y-m-01', (int) strtotime(date('Y-m-01', (int) strtotime(Shop::today())).' +'.($i < 2 ? -1 : ($i < 5 ? 0 : ($i < 8 ? 1 : $i % 11 + 1))).' months'))), 'mrp' => (int) $p->mrp, 'pack' => $p->strip_size, 'cost' => intdiv((int) $p->mrp * 86, 100), 'qty' => mt_rand(3, 24) * $p->strip_size]);
+            }
+        }
+        $this->as('owner', $main);
         Wants::add(['name' => 'Levocarnil 500', 'qty' => 10]);
         Wants::add(['name' => 'Levocarnil 500', 'qty' => 20]);
         $offer = Reorder::list()['groups'][0] ?? null;
@@ -620,7 +631,7 @@ final class Demo
         }
         $credit = Shop::table('bills')->where(['branch_id' => $main, 'state' => 'given'])->whereNotNull('customer_id')->where('kind', 'retail')->orderByDesc('id')->limit(2)->get();
         foreach ($credit as $i => $b) {
-            $d = Deliveries::make(['bill_id' => $b->id, 'name' => 'রহিমা খাতুন', 'phone' => '01710001000', 'address' => 'নমুনা পাড়া, বাড়ি ১']);
+            $d = Deliveries::make(['bill_id' => $b->id, 'name' => self::PEOPLE[$i][0], 'phone' => '0171000100'.$i, 'address' => 'নমুনা পাড়া, বাড়ি '.Say::bn($i + 1)]);
             Deliveries::step($d, 'ready');
             $i === 1 && isset($this->staff['rider']) && Deliveries::step($d, 'rider', (int) $this->staff['rider']->id);
         }

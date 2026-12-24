@@ -11,7 +11,7 @@ final class Notices
     /** @param list<string>|null $roles */
     public static function add(string $key, int $level, string $bn, string $en, ?string $to = null, int $amount = 0, ?array $roles = null): void
     {
-        $row = ['level' => $level, 'bn' => mb_substr($bn, 0, 500), 'en' => mb_substr($en, 0, 500), 'to' => $to, 'amount' => $amount, 'roles' => $roles === null ? null : json_encode($roles)];
+        $row = ['level' => $level, 'bn' => mb_substr(Say::counts($bn), 0, 500), 'en' => mb_substr($en, 0, 500), 'to' => $to, 'amount' => $amount, 'roles' => $roles === null ? null : json_encode($roles)];
         $have = Shop::table('notices')->where('key', $key)->first();
         if ($have === null) {
             Shop::insertOnce('notices', ['key' => $key, 'at' => now()] + $row);

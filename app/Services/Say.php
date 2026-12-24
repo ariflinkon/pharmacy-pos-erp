@@ -10,6 +10,12 @@ final class Say
         return strtr((string) $text, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
     }
 
+    /** A count inside a Bangla sentence: "3টি" is read as "৩টি". The strength of a medicine stays as the pack has it. */
+    public static function counts(string $text): string
+    {
+        return preg_replace_callback('/(?<![\w.\-\/])\d[\d,.]*(?=\s?(?:টি|জন|দিন|বার|মিনিট|মাস|%))/u', fn (array $m): string => self::bn($m[0]), $text) ?? $text;
+    }
+
     /** ৳১২,৩৪,৫৬৭.৫০ */
     public static function taka(int $poisha, string $lang = 'bn'): string
     {
