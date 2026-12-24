@@ -6,44 +6,28 @@ server-এ Node বা সবসময় চলা কোনো program লা�
 
 ## প্রথমবার
 
-1. hPanel-এ PHP 8.3 বাছুন। extension: `pdo_mysql, gd, mbstring, intl, zip`।
-2. একটি নতুন database ও user বানান। দ্বিতীয় একটি খালি database বানান, backup ফেরত আনার পরীক্ষার জন্য। GeckoX-এর database ব্যবহার করবেন না।
-3. SSH দিয়ে কোড আনুন, website-এর ফোল্ডারের বাইরে:
+কোড থাকে `~/domains/geckox.net/pharmacy-app`-এ, website-এর বাইরে। `public_html/pharmacy`-তে শুধু ছবি, স্ক্রিনের ফাইল ও একটি ছোট `index.php` যায়।
+
+1. PHP 8.3, extension: `pdo_mysql, gd, mbstring, intl, zip`।
+2. hPanel-এ দুটি নতুন database বানান, প্রতিটির user-এর নাম database-এর নামের মতোই। একটি চালু দোকানের, আরেকটি খালি, backup ফেরত আনার পরীক্ষার জন্য। অন্য কোনো অ্যাপের database ব্যবহার করবেন না।
+3. SSH দিয়ে:
 
    ```bash
    cd ~/domains/geckox.net
-   git clone https://github.com/ariflinkon/pharmacy-pos-erp.git pharmacy
-   cd pharmacy && composer install --no-dev --optimize-autoloader
-   cp .env.example .env && php artisan key:generate && php artisan pharmacy:key
+   git clone https://github.com/ariflinkon/pharmacy-pos-erp.git pharmacy-app
+   cd pharmacy-app
+   PH_DB=... PH_DB_PASS=... PH_RESTORE=... PH_RESTORE_PASS=... php deploy/configure.php ~/domains/geckox.net/geckox/.env
+   sh deploy/install.sh
    ```
 
-4. `.env` ভরুন:
-
-   | ঘর | মান |
-   |---|---|
-   | `APP_ENV`, `APP_DEBUG` | `production`, `false` |
-   | `APP_URL` | `https://geckox.net/pharmacy` |
-   | `DB_…` | ২ নম্বর ধাপের database |
-   | `PATIENT_KEY`, `BACKUP_KEY` | পর্দায় আসা চাবি। **একটি কপি কাগজে, server-এর বাইরে রাখুন।** |
-   | `RESTORE_DATABASE` | খালি দ্বিতীয় database |
-   | `BACKUP_DIR` | website-এর ফোল্ডারের বাইরের একটি জায়গা |
-   | `SITE_URL`, `TOOL_SECRET` | `https://geckox.net`, আর website-এর `PHARMACY_TOOL_SECRET`-এর একই মান |
-   | `DEMO_OPEN` | বিক্রির পেজের নমুনা দোকান চালাতে `true` |
-
-5. `php artisan migrate --force`, তারপর `php artisan config:cache && php artisan route:cache`।
-6. ঠিকানাটি জুড়ুন। GeckoX website-এর `public` ফোল্ডারে:
+   `configure.php` সব চাবি নিজে বানিয়ে `.env`-এ লেখে, database-এর password-ও বদলে দেয়। **`.env`-এর `PATIENT_KEY` ও `BACKUP_KEY` কাগজে লিখে server-এর বাইরে রাখুন।**
+4. hPanel, Advanced, Cron Jobs-এ প্রতি মিনিটে:
 
    ```bash
-   ln -s ~/domains/geckox.net/pharmacy/public ~/domains/geckox.net/geckox/public/pharmacy
+   /opt/alt/php83/usr/bin/php /home/ACCOUNT/domains/geckox.net/pharmacy-app/artisan schedule:run
    ```
 
-7. hPanel, Advanced, Cron Jobs-এ প্রতি মিনিটে:
-
-   ```bash
-   cd ~/domains/geckox.net/pharmacy && php artisan schedule:run >/dev/null 2>&1
-   ```
-
-8. নমুনা দোকান চাইলে একবার `php artisan pharmacy:night` চালান। এরপর প্রতি রাতে নিজে থেকে নতুন হয়।
+5. নমুনা দোকান (`DEMO_OPEN=true`) প্রতি রাতে নিজে থেকে নতুন হয়। প্রথমবার সঙ্গে সঙ্গে চাইলে `php artisan pharmacy:night`।
 
 ## দেখে নেওয়া
 
@@ -56,9 +40,9 @@ server-এ Node বা সবসময় চলা কোনো program লা�
 ## নতুন সংস্করণ
 
 ```bash
-php artisan pharmacy:backup
-git pull && composer install --no-dev --optimize-autoloader
-php artisan migrate --force && php artisan config:cache && php artisan route:cache
+cd ~/domains/geckox.net/pharmacy-app
+/opt/alt/php83/usr/bin/php artisan pharmacy:backup
+git pull && sh deploy/install.sh
 ```
 
-খোলা কাউন্টারগুলো পরেরবার পাতা খুললে নতুনটি পায়। সমস্যা হলে আগের commit-এ ফিরুন। migration শুধু যোগ করে, তাই পুরোনো কোডও চলে।
+খোলা কাউন্টারগুলো পরেরবার পাতা খুললে নতুনটি পায়। সমস্যা হলে আগের commit-এ ফিরে আবার `sh deploy/install.sh` চালান। migration শুধু যোগ করে, তাই পুরোনো কোডও চলে।
