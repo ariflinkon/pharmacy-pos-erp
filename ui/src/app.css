@@ -310,3 +310,18 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 .takein th { padding: 7px 5px }
 .takein .note td { padding: 0 12px 6px; border-bottom: 1px solid var(--line) }
 @media (max-width: 760px) { .falls > div { grid-template-columns: 1fr auto; gap: 4px 10px } .falls-track { grid-column: 1 / -1; grid-row: 2; height: 8px } .falls > div > :last-child { display: none } }
+
+/* ---- the owner's day, and reports */
+.today { max-width: 760px }
+.story { font-size: var(--t18); line-height: 1.55; margin: 6px 0 }
+.look-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong) }
+.look-list a { display: flex; gap: 16px; align-items: center; min-height: 48px; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--sheet) }
+.look-list a:hover { background: var(--brand-wash) }
+.look-list .urgent a { box-shadow: inset 4px 0 0 var(--rx) }
+.reports { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: start }
+.reports nav h3 { font-size: var(--t13); color: var(--soft); font-weight: 500; margin: 10px 0 4px }
+.reports nav button:not(.btn) { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--ink); padding: 6px 10px; cursor: pointer; border-radius: 4px }
+.reports nav button:hover { background: var(--brand-wash) }
+.reports nav button[aria-current] { background: var(--brand-wash); font-weight: 600; box-shadow: inset 3px 0 0 var(--brand) }
+.only-small { display: none }
+@media (max-width: 900px) { .reports { grid-template-columns: minmax(0, 1fr) } .only-small { display: block } .only-big { display: none } }
