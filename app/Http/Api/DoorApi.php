@@ -4,6 +4,7 @@ namespace App\Http\Api;
 
 use App\Http\Middleware\Enter;
 use App\Services\Audit;
+use App\Services\Demo;
 use App\Services\Door;
 use App\Services\Package;
 use App\Services\Platform;
@@ -82,7 +83,7 @@ final class DoorApi
 
         return [
             'now' => now()->timestamp, 'brand' => Platform::face(), 'day' => Shop::day(), 'today' => Shop::today(),
-            'shop' => ['id' => $shop->id, 'name' => $shop->name, 'name_en' => $shop->name_en, 'identity' => json_decode($shop->identity ?? '{}'), 'demo' => $shop->demo !== null, 'training' => $shop->training_of !== null],
+            'shop' => ['id' => $shop->id, 'name' => $shop->name, 'name_en' => $shop->name_en, 'identity' => json_decode($shop->identity ?? '{}'), 'demo' => $shop->demo !== null, 'training' => $shop->training_of !== null, 'open' => Demo::isOpen($shop)],
             'settings' => array_combine(array_keys(Shop::DEFAULTS), array_map(Shop::setting(...), array_keys(Shop::DEFAULTS))),
             'staff' => ['id' => $staff->id, 'name' => $staff->name, 'roles' => Roles::of($staff), 'pharmacist' => (bool) $staff->pharmacist, 'owner' => $staff->account !== null, 'discount_limit' => Roles::discountLimit($staff)],
             'may' => Roles::list($staff),

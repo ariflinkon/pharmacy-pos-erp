@@ -13,6 +13,7 @@ Route::get('sw.js', [WebPages::class, 'worker']);
 Route::get('app.webmanifest', [WebPages::class, 'manifest']);
 Route::get('brand/{file}', [WebPages::class, 'brand']);
 Route::get('login', [WebPages::class, 'login'])->middleware('throttle:30,1');
+Route::get('demo', [WebPages::class, 'demo'])->middleware('throttle:20,1');
 Route::get('sso', [WebPages::class, 'sso'])->middleware('throttle:30,1');
 Route::get('admin/login', [WebPages::class, 'adminLogin'])->middleware('throttle:30,1');
 

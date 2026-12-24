@@ -52,6 +52,7 @@ export function Door() {
               <h1>{APP ? t('ফোনটি দোকানে যুক্ত করুন', 'Pair this phone with the shop') : t('দোকানে ঢুকুন', 'Sign in to the shop')}</h1>
               <Owner site={boot.site} />
               <Pair />
+              {boot.demo && !APP && <p className="small" style={{ marginTop: 14 }}><a href={href('demo')}>{t('আগে নমুনা দোকানটি চালিয়ে দেখুন', 'Try the demo shop first')}</a></p>}
             </>
           )}
         {boot?.local && !APP && <LocalDoors />}

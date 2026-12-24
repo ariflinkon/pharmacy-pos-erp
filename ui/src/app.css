@@ -149,7 +149,7 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 .c-hit .drug { font-size: var(--t18) }
 .c-hit .strength { font-size: var(--t18); text-align: right }
 .c-bill { overflow: auto; border-right: 1px solid var(--line) }
-.b-head, .b-line { display: grid; grid-template-columns: 30px minmax(150px, 1fr) 100px 92px 66px 104px 74px 58px 90px 30px; column-gap: 8px; align-items: center; padding: 0 10px 0 14px }
+.b-head, .b-line { display: grid; grid-template-columns: 30px minmax(150px, 1fr) 108px 96px 66px 104px 74px 58px 90px 30px; column-gap: 10px; align-items: center; padding: 0 10px 0 14px }
 .b-head { height: 28px; font-size: var(--t13); color: var(--soft); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--sheet); z-index: 2 }
 .b-line { height: 44px; border-bottom: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--mark, transparent); animation: come .14s ease-out }
 .b-line[aria-current] { background: var(--brand-wash) }
@@ -197,6 +197,8 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 .box { height: 50px; border: 1px solid var(--foil-dark); background: var(--paper); border-radius: 2px; padding: 3px 5px; overflow: hidden; cursor: pointer; text-align: left; box-shadow: inset 4px 0 0 var(--mark, transparent); line-height: 1.15; min-width: 12px; font-size: var(--t13) }
 .box .drug { white-space: nowrap; display: block }
 .box[aria-pressed='true'] { background: var(--brand-wash); border-color: var(--brand); outline: 2px solid var(--brand); outline-offset: -2px }
+/* The name and its strength are never cut: 10 mg and 100 mg would look the same. */
+.box:not(.tiny) { min-width: max-content }
 .box.tiny { padding: 0 }
 .bay.past .box { background: var(--void); color: var(--on-void); border-color: var(--void) }
 .bay.past .box[aria-pressed='true'] { outline-color: var(--brand); outline-offset: 2px; outline-width: 3px }
@@ -341,7 +343,7 @@ button.found:hover { border-color: var(--brand) }
 .facing .end b { font-size: 72px; line-height: 1.1 }
 .facing .hello, .facing div.end:not(.num) { margin: auto; text-align: center; font-size: var(--t40) }
 .only-touch { display: none }
-@media (pointer: coarse) { .only-touch { display: inline-flex } .c-find kbd { display: none } }
+@media (pointer: coarse) { .only-touch { display: inline-flex } kbd { display: none } }
 
 .sheet.pad > h2 { padding: 0; border: 0 }
 .page-head select, .row > select { width: auto }
@@ -364,5 +366,5 @@ button.found:hover { border-color: var(--brand) }
   .b-line > :nth-child(6) { grid-column: 2 } .b-line > :nth-child(9) { grid-column: 3 } .b-line > :nth-child(10) { grid-column: 4 }
   .only-touch .btn { margin-right: 8px; min-height: 44px }
 }
-@media (max-width: 720px) { .bay.empty .bay-items { min-height: 14px } }
+@media (max-width: 720px) { .bay-items { min-height: 62px } .bay.empty .bay-items { min-height: 14px } }
 .tabs { position: relative }

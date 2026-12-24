@@ -4,6 +4,7 @@ namespace App\Http;
 
 use App\Http\Api\DoorApi;
 use App\Http\Middleware\Enter;
+use App\Services\Demo;
 use App\Services\Door;
 use App\Services\Platform;
 use App\Services\Site;
@@ -67,6 +68,18 @@ final class WebPages
         preg_match('/^[0-9a-f]{24}\.(png|svg)$/', $file, $m) && is_file($path) || abort(404);
 
         return response((string) file_get_contents($path), 200, ['Content-Type' => $m[1] === 'png' ? 'image/png' : 'image/svg+xml', 'Cache-Control' => 'public, max-age=31536000, immutable', 'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'", 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /** The shop anybody may try, from the product page. A computer that belongs to a shop keeps its place. */
+    public function demo(Request $r)
+    {
+        $here = Door::device($r->cookie(Enter::DEVICE));
+        if ($here !== null && ! Demo::isOpen(DB::table('shops')->find($here->shop_id))) {
+            throw new Fail('PAIRED', 'এই কম্পিউটার একটি দোকানের সঙ্গে যুক্ত। নমুনা দোকান দেখতে ফোনে বা browser-এর private জানালায় খুলুন।', 'This computer belongs to a shop. Open the demo on a phone or in a private window.', 409);
+        }
+        $in = Demo::visit() ?? throw new Fail('NOT_SET_UP', 'নমুনা দোকান এখন চালু নেই।', 'The demo shop is not open now.', 404);
+
+        return redirect(url('/'))->withCookie(DoorApi::cookie(Enter::LOGIN, $in['login'], Door::LOGIN_HOURS * 60))->withCookie(DoorApi::cookie(Enter::DEVICE, $in['device'], 60 * 24));
     }
 
     // ------------------------------------------------------------------ the way in from the website

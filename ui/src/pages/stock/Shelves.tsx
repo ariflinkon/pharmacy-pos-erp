@@ -38,7 +38,8 @@ function Rack({ d, again }: { d: Data; again: () => void }) {
   if (!d.batches.length) return <><Head title={t('মেয়াদের তাক', 'Expiry shelves')} /><Empty title={t('আগামী ১২ মাসে কোনো মেয়াদ শেষ হচ্ছে না', 'Nothing expires in the next 12 months')}><p>{t('মাল তুললে যার মেয়াদ কাছে, তা মাস অনুযায়ী এখানে সাজানো থাকবে।', 'When you take in stock, what expires soon is laid out here by month.')}</p><Btn onClick={() => go('stock/list')}>{t('মজুদ দেখুন', 'See the stock')}</Btn></Empty></>
   // One taka is equally wide on every shelf; the fullest shelf fills about two rows.
   const most = Math.max(...bays.map((b) => b.items.reduce((s, x) => s + x.value, 0)), 1)
-  const width = (v: number) => Math.max(12, (v / most) * 540)
+  /** The width is the money in it. A bay with room to spare still gives the smallest one enough for its name. */
+  const width = (v: number, together: number) => Math.max(together > 16 ? 12 : 60, (v / most) * 540)
   const picked = d.batches.filter((b) => chosen.has(key(b)))
   const toggle = (b: Near, only = false) => setChosen((old) => { const next = new Set(only ? [] : old); if (!next.delete(key(b))) next.add(key(b)); return next })
   const total = d.batches.reduce((s, b) => s + b.value, 0)
@@ -66,9 +67,9 @@ function Rack({ d, again }: { d: Data; again: () => void }) {
             return (
               <section key={bay.id} className={`bay ${i === 0 ? 'past' : i <= 2 ? 'near' : ''} ${bay.items.length ? '' : 'empty'}`} aria-label={bay.name}>
                 <div className="bay-items">
-                  {bay.items.map((b) => { const w = width(b.value); return (
-                    <button key={key(b)} className={`box ${w < 44 ? 'tiny' : ''} ${edge(b)}`} style={{ width: w }} aria-pressed={chosen.has(key(b))} title={`${b.name} ${b.strength ?? ''}, ${b.batch_no}, ${date(b.exp)}, ${showQty(b.qty, b.strip_size, b.form)}, ${taka(b.value)}`} aria-label={`${b.name} ${b.strength ?? ''}, ${date(b.exp)}, ${showQty(b.qty, b.strip_size, b.form)}, ${taka(b.value)}`} onClick={() => toggle(b)}>
-                      {w >= 44 && <><span className="drug">{b.name} <b>{b.strength}</b></span><span className="nowrap">{w > 90 ? `${showQty(b.qty, b.strip_size, b.form)}, ` : ''}{takaRound(b.value)}</span></>}
+                  {bay.items.map((b) => { const w = width(b.value, bay.items.length); return (
+                    <button key={key(b)} className={`box ${w < 60 ? 'tiny' : ''} ${edge(b)}`} style={{ width: w }} aria-pressed={chosen.has(key(b))} title={`${b.name} ${b.strength ?? ''}, ${b.batch_no}, ${date(b.exp)}, ${showQty(b.qty, b.strip_size, b.form)}, ${taka(b.value)}`} aria-label={`${b.name} ${b.strength ?? ''}, ${date(b.exp)}, ${showQty(b.qty, b.strip_size, b.form)}, ${taka(b.value)}`} onClick={() => toggle(b)}>
+                      {w >= 60 && <><span className="drug">{b.name} <b>{b.strength}</b></span><span className="nowrap">{w > 90 ? `${showQty(b.qty, b.strip_size, b.form)}, ` : ''}{takaRound(b.value)}</span></>}
                     </button>) })}
                 </div>
                 <div className="board"><b>{bay.name}</b><span className="num small">{bay.items.length ? <>{t(`${n(bay.items.length)}টি ব্যাচ`, `${bay.items.length} batches`)}, <b>{takaRound(sum)}</b></> : <span className="soft">{t('খালি', 'empty')}</span>}</span></div>

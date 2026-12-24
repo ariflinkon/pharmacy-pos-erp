@@ -139,6 +139,7 @@ function Shell({ path }: { path: string }) {
         </div>
       </header>
       <div>
+        {me.shop.open && <div className="strip-note"><b>{t('নমুনা দোকান', 'Demo shop')}</b>{t('সব নাম ও ওষুধ বানানো। অন্যরাও একই দোকান দেখছেন, তাই আসল নাম বা ফোন লিখবেন না। প্রতি রাতে নতুন করে শুরু হয়।', 'Every name and medicine is invented. Others see the same shop, so write no real name or phone. It begins anew every night.')}</div>}
         {me.shop.training && <div className="strip-note"><b>{t('প্রশিক্ষণ মোড', 'Training')}</b>{t('এখানকার বিক্রি ও মজুদ আসল হিসাবে যাবে না।', 'Nothing here reaches the real books.')}<Btn small onClick={async () => { await post('training/leave'); location.href = href('') }}>{t('আসল দোকানে ফিরুন', 'Back to the real shop')}</Btn></div>}
         {pack.state === 'grace' && may('settings') && <div className="strip-note">{t(`প্যাকেজের মেয়াদ শেষ। ${time(pack.grace_until)} পর্যন্ত সব চলবে।`, `The package has ended. Everything works until ${time(pack.grace_until)}.`)}</div>}
         {!['active', 'grace', 'demo'].includes(pack.state) && <div className="strip-note stop">{t('প্যাকেজের মেয়াদ শেষ, তাই নতুন বিল বন্ধ। আগের সব তথ্য, রেজিস্টার ও পরিদর্শনের ফাইল দেখা ও নামানো যাবে।', 'The package has ended, so no new bills. All data, registers and inspection files can still be seen and downloaded.')}</div>}

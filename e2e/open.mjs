@@ -8,6 +8,9 @@ let browser
 export const launch = async () => (browser ??= await chromium.launch())
 export const quit = async () => { await browser?.close(); browser = undefined }
 
+/** Puts one medicine on the bill, as a seller does it. */
+export async function add(p, name, qty) { await p.locator(".c-find input").click(); await p.keyboard.type(name, { delay: 40 }); await p.keyboard.press("Enter"); await p.waitForFunction(() => document.activeElement?.closest(".b-line")); await p.keyboard.type(qty); await p.keyboard.press("Enter") }
+
 export async function doors() {
   const r = await fetch(`${BASE}/api/v1/local/doors`)
   if (!r.ok) throw new Error(`No demo at ${BASE}. Start the server with APP_ENV=local and run: php artisan pharmacy:demo`)

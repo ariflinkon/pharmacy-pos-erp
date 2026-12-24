@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Demo;
 use App\Services\Door;
 use App\Support\Fail;
 use App\Support\Roles;
@@ -19,6 +20,9 @@ final class Enter
 
     public const ADMIN = 'ph_admin';
 
+    /** The open demo is one shop for all visitors: nobody may change who comes in, put files or links there, or send something out of it. */
+    private const NOT_IN_DEMO = '#/(files|links|messages|staff|devices|counters|shop|settings|branches|support|training|imports|own-reports|accounts/\d+/statement|purchases/read|orders/\d+/link|deliveries|requests)(/|$)#';
+
     public function handle(Request $request, Closure $next, string $right = 'any'): mixed
     {
         [$login, $device, $byHeader] = self::tokens($request);
@@ -31,6 +35,9 @@ final class Enter
             throw new Fail('SIGN_IN', 'আবার প্রবেশ করুন।', 'Sign in again.', 401);
         }
         Roles::need($right);
+        if (Demo::isOpen(Shop::row()) && ! $request->isMethod('GET') && preg_match(self::NOT_IN_DEMO, $request->path()) === 1) {
+            throw new Fail('DEMO', 'নমুনা দোকানে এই কাজ বন্ধ রাখা আছে। বিক্রি, মজুদ, কেনা ও রেজিস্টার সব চালিয়ে দেখতে পারেন।', 'This is switched off in the demo shop. Selling, stock, buying and registers all work.', 403);
+        }
         if (Shop::row()->last_used_at === null || Shop::row()->last_used_at < now()->subMinutes(10)->toDateTimeString()) {
             DB::table('shops')->where('id', Shop::id())->update(['last_used_at' => now()]);
         }

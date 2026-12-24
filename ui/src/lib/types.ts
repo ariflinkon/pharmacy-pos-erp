@@ -25,7 +25,7 @@ export interface Memo {
   seller: { staff?: string; cashier?: string } | null; day: string; at: string | number; offline: boolean; lines: MemoLine[]; payments: { method: string; amount: number; trx_id?: string | null }[]; printed?: number; void_reason?: string | null; flags?: Record<string, unknown>; tendered?: number
 }
 export interface Me {
-  now: number; day: string; today: string; brand: Brand; shop: { id: number; name: string; name_en: string | null; identity: Record<string, any>; demo: boolean; training: boolean }; settings: Record<string, any>
+  now: number; day: string; today: string; brand: Brand; shop: { id: number; name: string; name_en: string | null; identity: Record<string, any>; demo: boolean; training: boolean; open?: boolean }; settings: Record<string, any>
   staff: { id: number; name: string; roles: string[]; pharmacist: boolean; owner: boolean; discount_limit: number }; may: string[]; branch: { id: number; name: string; identity: string | null }; branches: { id: number; name: string }[]
   device: { id: number; name: string; counter: { id: number; name: string; letter: string; last_memo: number } | null } | null
   package: { plan: string | null; name: string | null; state: string; trial: boolean; ends_at: number | null; grace_until: number | null; allows: Record<string, any> }; channels: string[]; safety: { on: boolean; name?: string; version?: string; dated?: string }

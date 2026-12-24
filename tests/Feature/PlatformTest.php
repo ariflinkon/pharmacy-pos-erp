@@ -257,6 +257,27 @@ final class PlatformTest extends TestCase
         $this->as('seller', 'POST', 'training/leave')->assertStatus(409);
     }
 
+    public function test_the_open_demo_lets_anybody_in_and_keeps_the_dangerous_doors_shut(): void
+    {
+        $this->get('/demo')->assertNotFound();
+        config(['pharmacy.demo_open' => true]);
+        $id = $this->makeShop('pro', 'নমুনা ফার্মেসি');
+        DB::table('shops')->where('id', $id)->update(['name_en' => 'Open Demo']);
+        Shop::leave();
+        $in = $this->get('/demo')->assertRedirect();
+        $token = fn (string $n, $r) => $r->getCookie($n, false)->getValue();
+        $head = ['Authorization' => 'Bearer '.$token('ph_in', $in).'.'.$token('ph_dev', $in)];
+        $this->assertSame($token('ph_dev', $in), $token('ph_dev', $this->get('/demo')), 'All visitors share the counter.');
+        $this->getJson('/api/v1/me', $head)->assertOk()->assertJsonPath('shop.open', true)->assertJsonPath('device.counter.id', fn ($c): bool => $c !== null);
+        $this->postJson('/api/v1/wants', ['name' => 'Something'], $head)->assertOk();
+        foreach (['staff', 'files/prescription/1', 'links', 'settings', 'messages', 'devices/code', 'imports', 'shop'] as $shut) {
+            $this->postJson("/api/v1/$shut", [], $head)->assertForbidden()->assertJsonPath('error.code', 'DEMO');
+        }
+        // A computer that belongs to a real shop does not lose it by a visit.
+        $this->makeShop();
+        $this->withUnencryptedCookies(['ph_dev' => $this->deviceToken])->get('/demo')->assertStatus(409);
+    }
+
     public function test_the_super_admin_runs_the_list_and_sees_no_patient(): void
     {
         $this->getJson('/api/v1/admin/overview')->assertUnauthorized();

@@ -71,6 +71,33 @@ final class Demo
         self::sweep();
     }
 
+    public static function isOpen(object $shop): bool
+    {
+        return $shop->demo === 'pro' && $shop->name_en === 'Open Demo';
+    }
+
+    /**
+     * The way into it from the product page. All visitors share one device, so nobody takes the counter from somebody else.
+     *
+     * @return array{login: string, device: string}|null
+     */
+    public static function visit(): ?array
+    {
+        $shop = config('pharmacy.demo_open') ? DB::table('shops')->where(['demo' => 'pro', 'name_en' => 'Open Demo'])->orderByDesc('id')->first() : null;
+
+        return $shop === null ? null : Shop::within((int) $shop->id, function () use ($shop): array {
+            $token = hash_hmac('sha256', "demo:$shop->id", (string) config('app.key'));
+            $device = Shop::table('devices')->where('token', hash('sha256', $token))->first();
+            if ($device === null) {
+                $made = Door::pair((int) Shop::table('branches')->value('id'), (int) Shop::table('counters')->value('id'), 'নমুনা');
+                Shop::table('devices')->where('id', $made['device']->id)->update(['token' => hash('sha256', $token)]);
+                $device = $made['device'];
+            }
+
+            return ['login' => Door::login(Shop::table('staff')->whereJsonContains('roles', 'owner')->first(), $device), 'device' => $token];
+        });
+    }
+
     /** Nobody's data: last night's open demo goes away for good. */
     private static function sweep(): void
     {
