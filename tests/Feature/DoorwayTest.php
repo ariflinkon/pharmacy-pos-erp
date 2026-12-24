@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Services\Catalog;
 use App\Services\Platform;
 use App\Services\Reader;
+use App\Services\Tables;
 use App\Support\Fail;
 use App\Support\Shop;
 use Illuminate\Http\UploadedFile;
@@ -97,6 +98,28 @@ class DoorwayTest extends TestCase
         $this->assertCount(1, $lines);
         $this->assertSame(['Napatest 500', 'B9', '10', null], [$lines[0]['name'], $lines[0]['batch_no'], $lines[0]['packs'], $lines[0]['sure']]);
         $this->assertSame(0, Shop::table('batches')->count());
+    }
+
+    public function test_an_excel_file_that_claims_millions_of_rows_is_refused(): void
+    {
+        $make = function (string $row): string {
+            $file = tempnam(sys_get_temp_dir(), 'x');
+            $zip = new \ZipArchive;
+            $zip->open($file, \ZipArchive::OVERWRITE);
+            $zip->addFromString('xl/workbook.xml', '<workbook/>');
+            $zip->addFromString('xl/worksheets/sheet1.xml', "<worksheet><sheetData>$row</sheetData></worksheet>");
+            $zip->close();
+
+            return $file;
+        };
+        foreach (['<row r="99999999"><c r="A1"/></row>', '<row r="1"><c r="XFDXX1"/></row>', '<row r="1"><c a="'.str_repeat('x', 5000).'" r="A1"/></row>'] as $row) {
+            try {
+                Tables::read($make($row), 'a.xlsx');
+                $this->fail('It was opened.');
+            } catch (Fail $e) {
+                $this->assertSame('BIG_FILE', $e->why);
+            }
+        }
     }
 
     public function test_a_picture_goes_nowhere_until_it_is_switched_on_and_carries_no_name(): void

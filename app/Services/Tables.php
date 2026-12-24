@@ -60,9 +60,28 @@ final class Tables
             $size += $s['size'];
             $names[] = $s['name'];
         }
-        $zip->close();
         in_array('xl/workbook.xml', $names, true) || throw new Fail('BAD_FILE', 'এটি Excel (.xlsx) ফাইল নয়।', 'This is not an Excel (.xlsx) file.');
-        $size <= 150 * 1024 * 1024 && count($names) < 2000 || throw new Fail('BIG_FILE', 'ফাইলের ভেতরের মাপ অস্বাভাবিক বড়।', 'What is inside the file is unusually large.');
+        $big = fn (): Fail => new Fail('BIG_FILE', 'ফাইলের ভেতরের মাপ অস্বাভাবিক বড়।', 'What is inside the file is unusually large.');
+        $size <= 150 * 1024 * 1024 && count($names) < 2000 || throw $big();
+        // The reader makes room for every row and column that a file claims to have (GHSA-84qc-g7hh-cwgg, mended only for PHP 8.4),
+        // so the claims are read first.
+        foreach (preg_grep('#^xl/.*\.xml$#i', $names) ?: [] as $name) {
+            $in = $zip->getStream($name) ?: throw $big();
+            $tail = '';
+            while (! feof($in)) {
+                $part = $tail.fread($in, 262144);
+                if (preg_match('/<(?:\w+:)?(?:row|c|dimension)\s[^>]{2000}/', $part) === 1) {
+                    throw $big();
+                }
+                preg_match_all('/<(?:\w+:)?(row|c)\s[^>]*?\br\s*=\s*["\']([A-Za-z]*)(\d*)/', $part, $m, PREG_SET_ORDER);
+                foreach ($m as [, , $column, $row]) {
+                    strlen($column) <= 2 && strlen($row) <= 6 || throw $big();
+                }
+                $tail = substr($part, -4096);
+            }
+            fclose($in);
+        }
+        $zip->close();
     }
 
     // ------------------------------------------------------------------ Bijoy

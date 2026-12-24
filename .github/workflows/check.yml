@@ -1,0 +1,67 @@
+name: Check
+
+# Every push: rules of money, stock, expiry, rights and isolation on MariaDB, the rules of the browser, and the counter in a real browser.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DB_CONNECTION: mariadb
+  DB_HOST: 127.0.0.1
+  DB_USERNAME: root
+  DB_PASSWORD: root
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: pharmacy_test
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_mysql, gd, mbstring, intl, zip', coverage: none }
+      - run: sudo apt-get install -y poppler-utils
+      - run: composer install --no-interaction --no-progress
+      - run: mysql -h127.0.0.1 -uroot -proot -e 'CREATE DATABASE pharmacy_restore'
+      - run: vendor/bin/phpunit
+
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: pharmacy
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_mysql, gd, mbstring, intl, zip', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: ui
+      - run: npm run build && npm test
+        working-directory: ui
+      - name: The built files in the repository are those of this source
+        run: git diff --exit-code --stat -- public/build
+      - run: composer install --no-interaction --no-progress
+      - run: cp .env.example .env && sed -i 's/^APP_ENV=.*/APP_ENV=local/' .env && php artisan key:generate && php artisan pharmacy:key && php artisan migrate --force && php artisan pharmacy:demo --days=12
+      - run: npm install --no-save --prefix e2e playwright@1.63.0 && npx --prefix e2e playwright install --with-deps chromium
+      - run: |
+          PHP_CLI_SERVER_WORKERS=3 php artisan serve --port=8010 &
+          sleep 3
+          node --test e2e/counter.test.mjs e2e/contrast.test.mjs

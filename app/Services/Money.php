@@ -79,12 +79,15 @@ final class Money
     {
         return Books::tx(function () use ($account, $rows): array {
             Shop::get('money_accounts', $account);
-            [$added, $matched] = [0, 0];
+            [$added, $matched, $seen] = [0, 0, []];
             foreach (array_slice($rows, 0, 3000) as $r) {
                 preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($r['day'] ?? '')) && (int) ($r['amount'] ?? 0) !== 0 || throw new Fail('BAD_DATE', 'তারিখ ও টাকা ঠিক করুন।', 'Correct the date and amount.');
                 $row = ['money_account_id' => $account, 'day' => $r['day'], 'amount' => (int) $r['amount'], 'text' => mb_substr((string) ($r['text'] ?? ''), 0, 300)];
-                if (Shop::table('statement_lines')->where($row)->exists()) {
-                    continue;                                           // the same statement a second time
+                // The same statement a second time adds nothing, while two equal lines within one statement are two.
+                $key = json_encode($row);
+                $seen[$key] = ($seen[$key] ?? 0) + 1;
+                if (Shop::table('statement_lines')->where($row)->count() >= $seen[$key]) {
+                    continue;
                 }
                 $line = Shop::table('journal_lines')->where(['money_account_id' => $account, 'amount' => $row['amount']])->whereBetween('day', [Calc::addDays($r['day'], -3), Calc::addDays($r['day'], 3)])->whereNotIn('id', Shop::table('statement_lines')->whereNotNull('journal_line_id')->select('journal_line_id'))->orderByRaw('abs(datediff(day, ?))', [$r['day']])->value('id');
                 Shop::insert('statement_lines', $row + ['journal_line_id' => $line]);
