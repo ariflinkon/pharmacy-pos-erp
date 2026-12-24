@@ -51,8 +51,8 @@ final class Demo
         self::$out = $command;
         DB::table('shops')->whereNotNull('demo')->exists() && throw new RuntimeException('The demo shops are there already. Run migrate:fresh first to begin again.');
         self::medicines();
-        self::shop('শাপলা ফার্মেসি', 'Shapla Pharmacy', 'pro', ['শাপলা ফার্মেসি'], 16, 61);
-        self::shop('করতোয়া ফার্মেসি', 'Korotoa Pharmacy', 'chain', ['মিরপুর', 'ধানমন্ডি', 'উত্তরা'], 9, 62);
+        self::shop('শাপলা ফার্মেসি', 'Shapla Pharmacy', 'pro', ['শাপলা ফার্মেসি'], 32, 61);
+        self::shop('করতোয়া ফার্মেসি', 'Korotoa Pharmacy', 'chain', ['মিরপুর', 'ধানমন্ডি', 'উত্তরা'], 24, 62);
         $command->info('Every member of staff has the PIN '.self::PIN.'. It works only on this computer.');
 
         return 0;
@@ -63,7 +63,7 @@ final class Demo
     {
         self::medicines();
         $old = DB::table('shops')->where('demo', 'pro')->where('name_en', 'Open Demo')->pluck('id');
-        self::shop('নমুনা ফার্মেসি', 'Open Demo', 'pro', ['নমুনা ফার্মেসি'], 10, 63, 45);
+        self::shop('নমুনা ফার্মেসি', 'Open Demo', 'pro', ['নমুনা ফার্মেসি'], 24, 63, 45);
         foreach ($old as $id) {
             DB::table('logins')->where('shop_id', $id)->delete();
             DB::table('shops')->where('id', $id)->update(['name_en' => 'Old Demo', 'last_used_at' => null]);
@@ -168,7 +168,7 @@ final class Demo
     private function run(array $branches, int $aDay, string $first, string $today, Carbon $real): void
     {
         $chain = count($branches) > 1;
-        $ids = $this->build($branches, $chain);
+        $ids = $this->build($branches, $chain, $aDay);
         for ($day = $first; $day < $today; $day = Calc::addDays($day, 1)) {
             foreach ($ids as $n => $branch) {
                 $this->day($day, $branch, $n, $aDay, $chain);
@@ -202,7 +202,7 @@ final class Demo
     }
 
     /** @param list<string> $branches @return list<int> */
-    private function build(array $branches, bool $chain): array
+    private function build(array $branches, bool $chain, int $aDay): array
     {
         $this->staff['owner'] = Shop::table('staff')->first();
         $ids = [(int) Shop::table('branches')->value('id')];
@@ -216,7 +216,7 @@ final class Demo
             $this->devices[$branch] = Door::pair($branch, (int) Shop::table('counters')->where('branch_id', $branch)->value('id'), 'কাউন্টারের কম্পিউটার')['device'];
         }
         $this->as('owner', $ids[0]);
-        $people = ['pharmacist' => ['তানভীর হাসান', 2800000], 'seller' => ['রাসেল মাহমুদ', 1500000]] + ($chain ? ['manager' => ['ফারহানা হক', 3200000], 'cashier' => ['শামীম রেজা', 1400000], 'store' => ['দেলোয়ার হোসেন', 1600000], 'accountant' => ['মৌসুমী দাস', 2200000], 'rider' => ['সোহাগ আলী', 1300000]] : ['rider' => ['সোহাগ আলী', 1300000]]);
+        $people = ['pharmacist' => ['তানভীর হাসান', 1400000], 'seller' => ['রাসেল মাহমুদ', 900000]] + ($chain ? ['manager' => ['ফারহানা হক', 1600000], 'cashier' => ['শামীম রেজা', 900000], 'store' => ['দেলোয়ার হোসেন', 900000], 'accountant' => ['মৌসুমী দাস', 1200000], 'rider' => ['সোহাগ আলী', 600000]] : ['rider' => ['সোহাগ আলী', 600000]]);
         foreach ($people as $role => [$name, $salary]) {
             $id = Shop::insert('staff', ['name' => $name, 'roles' => [$role], 'pharmacist' => $role === 'pharmacist', 'registration_no' => $role === 'pharmacist' ? 'নমুনা-১২৩' : null, 'salary' => $salary, 'joined_on' => '2025-01-01', 'created_at' => now(), 'updated_at' => now()]);
             $this->staff[$role] = Shop::get('staff', $id);
@@ -230,18 +230,18 @@ final class Demo
         foreach (self::COMPANIES as $n => $name) {
             $this->suppliers[$n] = Shop::insert('suppliers', ['name' => $name, 'rep_name' => ['মাসুদ', 'রিপন', 'তুহিন', 'জুয়েল', 'সজীব', 'আরিফ'][$n], 'phone' => '0170000001'.$n, 'visit_days' => [$n % 7, ($n + 3) % 7], 'credit_days' => [30, 30, 21, 15, 0, 7][$n], 'return_before_days' => 90, 'return_bp' => [7000, 8000, 10000, 5000, 0, 10000][$n], 'created_at' => now(), 'updated_at' => now()]);
         }
-        $this->goods($ids);
+        $this->goods($ids, $aDay);
         $this->people();
         foreach ([['drug', 'DL-NAMUNA-0001', 61], ['trade', 'TL-NAMUNA-77', 190], ['pharmacist', 'নমুনা-১২৩', 300]] as [$kind, $number, $left]) {
             Compliance::savePaper(['kind' => $kind, 'number' => $number, 'issued_on' => Calc::addDays(Shop::today(), self::DAYS + $left - 730), 'ends_on' => Calc::addDays(Shop::today(), self::DAYS + $left)]);
         }
-        Shop::insert('regular_expenses', ['category' => 'rent', 'amount' => 2500000, 'day_of_month' => 5, 'note' => 'দোকান ভাড়া']);
+        Shop::insert('regular_expenses', ['category' => 'rent', 'amount' => 800000, 'day_of_month' => 5, 'note' => 'দোকান ভাড়া']);
 
         return $ids;
     }
 
     /** @param list<int> $ids */
-    private function goods(array $ids): void
+    private function goods(array $ids, int $aDay): void
     {
         $medicines = DB::table('medicines')->where('source', 'demo')->pluck('id', 'brand');
         foreach (self::GOODS as $g) {
@@ -254,6 +254,15 @@ final class Demo
             $id = Shop::insert('products', array_merge(Catalog::clean(['name' => $name, 'kind' => $kind, 'form' => 'other', 'company' => self::COMPANIES[5], 'schedule' => 'otc', 'strip_size' => $strip, 'box_size' => $box]), ['mrp' => $mrp, 'changed_at' => now(), 'created_at' => now(), 'updated_at' => now()]));
             $this->products[$id] = Shop::get('products', $id);
             $this->speed[$id] = $speed;
+        }
+        // People ask for a strip at a time, so what sells fast is asked for more often, but not in proportion to pieces.
+        $run = 0;
+        foreach ($this->speed as $id => $s) {
+            $this->odds[$id] = $run += (int) round(sqrt($s) * 100);
+        }
+        foreach ($this->speed as $id => $s) {
+            $strip = (int) $this->products[$id]->strip_size;
+            $this->speed[$id] = $aDay * 2.5 * sqrt($s) * 100 / $run * ($strip === 1 ? 1 : 1.35 * $strip);
         }
         $service = Shop::insert('products', array_merge(Catalog::clean(['name' => 'রক্তচাপ মাপা', 'kind' => 'service', 'form' => 'other', 'schedule' => 'otc']), ['mrp' => 3000, 'changed_at' => now(), 'created_at' => now(), 'updated_at' => now()]));
         $this->products[$service] = Shop::get('products', $service);
@@ -278,7 +287,7 @@ final class Demo
                     Opening::batch($p, ['batch_no' => $this->batchNo(), 'exp' => $this->monthEnd(Calc::addDays(Shop::today(), self::DAYS + mt_rand(-40, 20))), 'mrp' => intdiv((int) $p->mrp * 95, 100), 'pack' => $p->strip_size, 'cost' => intdiv((int) $p->mrp * 80, 100), 'qty' => mt_rand(4, 9) * $p->strip_size]);
                 }
                 // What stood in the shop on the first day. Some of it is close to its end by now, as in any shop.
-                $strips = max(2, (int) ceil($this->speed[$p->id] * ($n === 0 ? 24 : 18) / $p->strip_size));
+                $strips = max(2, (int) ceil($this->speed[$p->id] * 20 / $p->strip_size));
                 $left = [self::DAYS + 12, self::DAYS + 26, self::DAYS + 55, self::DAYS + 80, self::DAYS + 130, self::DAYS + 220, self::DAYS + 400][mt_rand(0, 6)];
                 Opening::batch($p, ['batch_no' => $this->batchNo(), 'exp' => in_array($p->kind, ['allopathic', 'food', 'device', 'surgical'], true) ? $this->monthEnd(Calc::addDays(Shop::today(), $left)) : null, 'mrp' => (int) $p->mrp, 'pack' => $p->strip_size, 'cost' => intdiv((int) $p->mrp * 86, 100), 'qty' => $strips * $p->strip_size]);
             }
@@ -364,7 +373,7 @@ final class Demo
             foreach ($this->regular as $r) {
                 $last = Shop::table('refills')->where(['customer_id' => $r['id'], 'active' => true])->max('last');
                 if ($last === null || $last <= Calc::addDays(Shop::today(), mt_rand(0, 2))) {
-                    $this->sell([['product_id' => $r['product'], 'qty' => 30 * $r['dose'], 'dose' => ['code' => $r['dose'] === 2 ? '1+0+1' : '0+0+1', 'per_day' => $r['dose'], 'days' => 30, 'meal' => 'after', 'regular' => true]]], $branch, ['customer' => ['id' => $r['id']], 'patient_id' => $r['patient']], $roll <= 4 ? 'due' : 'cash');
+                    $this->sell([['product_id' => $r['product'], 'qty' => 30 * $r['dose'], 'dose' => ['code' => $r['dose'] === 2 ? '101' : '001', 'per_day' => $r['dose'], 'days' => 30, 'meal' => 'after', 'regular' => true]]], $branch, ['customer' => ['id' => $r['id']], 'patient_id' => $r['patient']], $roll <= 4 ? 'due' : 'cash');
 
                     return;
                 }
@@ -376,8 +385,8 @@ final class Demo
             if (isset($lines[$p->id]) || $this->sameGeneric($lines, $p)) {
                 continue;
             }
-            $qty = $p->strip_size === 1 ? 1 : ($p->schedule === 'antibiotic' ? $p->strip_size * mt_rand(1, 2) : [2, 4, 5, 6, 10, $p->strip_size, $p->strip_size, 2 * $p->strip_size, 3 * $p->strip_size][mt_rand(0, 8)]);
-            $lines[$p->id] = ['product_id' => $p->id, 'qty' => $qty] + (mt_rand(1, 3) === 1 && $p->kind === 'allopathic' ? ['dose' => ['code' => '1+0+1', 'per_day' => 2, 'days' => max(1, intdiv($qty, 2)), 'meal' => 'after']] : []);
+            $qty = $p->strip_size === 1 ? 1 : ($p->schedule === 'antibiotic' ? $p->strip_size * mt_rand(1, 2) : [4, 5, 6, 10, $p->strip_size, $p->strip_size, 2 * $p->strip_size, 2 * $p->strip_size, 3 * $p->strip_size][mt_rand(0, 8)]);
+            $lines[$p->id] = ['product_id' => $p->id, 'qty' => $qty] + (mt_rand(1, 3) === 1 && $p->kind === 'allopathic' ? ['dose' => ['code' => '101', 'per_day' => 2, 'days' => max(1, intdiv($qty, 2)), 'meal' => 'after']] : []);
         }
         $more = $roll > 90 ? ['discount_bp' => [200, 300, 500][mt_rand(0, 2)]] : [];
         $method = $roll > 78 ? 'bkash' : ($roll > 72 ? 'nagad' : ($roll > 68 ? 'card' : 'cash'));
@@ -408,13 +417,6 @@ final class Demo
 
     private function pick(): object
     {
-        if ($this->odds === []) {
-            $run = 0;
-            foreach ($this->speed as $id => $s) {
-                // People ask for a strip at a time, so what sells fast is asked for more often, but not in proportion to pieces.
-                $this->odds[$id] = $run += (int) round(sqrt($s) * 100);
-            }
-        }
         $at = mt_rand(1, end($this->odds));
         foreach ($this->odds as $id => $to) {
             if ($at <= $to) {
@@ -486,10 +488,8 @@ final class Demo
             $drawer->balance > 200000 && Money::move((int) $drawer->id, $safe, (int) $drawer->balance - 200000);
             $have = (int) Shop::get('money_accounts', $safe)->balance;
             $weekday === 4 && $have > 3000000 && Money::move($safe, (int) Shop::table('money_accounts')->where('kind', 'bank')->value('id'), intdiv($have - 2000000, 100000) * 100000);
-            if ($day < Calc::addDays(Shop::today(), 1) && mt_rand(1, 1) === 1) {
-                $now = Money::day($day);
-                Money::closeDay($day, array_map(fn (array $p): array => ['id' => $p['id'], 'counted' => $p['end']], array_values(array_filter($now['places'], fn (array $p): bool => in_array($p['kind'], ['cash', 'drawer'], true)))));
-            }
+            $now = Money::day($day);
+            Money::closeDay($day, array_map(fn (array $p): array => ['id' => $p['id'], 'counted' => $p['end']], array_values(array_filter($now['places'], fn (array $p): bool => in_array($p['kind'], ['cash', 'drawer'], true)))));
         }
         $this->as('owner', $ids[0]);
         $bank = (int) Shop::table('money_accounts')->where('kind', 'bank')->value('id');
@@ -500,14 +500,20 @@ final class Demo
         }
         $date = (int) substr($day, 8);
         if ($date === 5) {
-            Money::spend(['category' => 'rent', 'amount' => 2500000, 'money_account_id' => $bank, 'note' => 'দোকান ভাড়া', 'regular_id' => Shop::table('regular_expenses')->value('id')]);
-            Money::spend(['category' => 'electricity', 'amount' => mt_rand(28, 44) * 10000, 'money_account_id' => $this->safe, 'note' => 'বিদ্যুৎ বিল']);
+            foreach ($ids as $n => $branch) {
+                $this->as('owner', $branch);
+                Money::spend(['category' => 'rent', 'amount' => 800000, 'money_account_id' => $bank, 'note' => 'দোকান ভাড়া'] + ($n === 0 ? ['regular_id' => Shop::table('regular_expenses')->value('id')] : []));
+                Money::spend(['category' => 'electricity', 'amount' => mt_rand(18, 29) * 10000, 'money_account_id' => $bank, 'note' => 'বিদ্যুৎ বিল']);
+            }
+            $this->as('owner', $ids[0]);
         }
         if ($date === 2) {
-            foreach (Money::wages($month = substr(Calc::addDays($day, -5), 0, 7)) as $w) {
+            foreach (Money::wages($month = substr(Calc::addDays($day, -5), 0, 7)) as $i => $w) {
+                $this->as('owner', $ids[$i % count($ids)]);
                 $w['salary'] > 0 && $w['paid'] === null && Money::payWage(['staff_id' => $w['id'], 'month' => $month, 'bonus' => $w['bonus'], 'money_account_id' => $bank]);
             }
         }
+        $this->as('owner', $ids[0]);
         if ($date === 10) {
             Money::lock(substr(Calc::addDays($day, -12), 0, 7), true);
         }
@@ -551,8 +557,7 @@ final class Demo
                 $rise = $p->name === 'Panstor' && Shop::today() > Calc::addDays(Calc::day(time()), -30) ? 112 : 100;
                 $lines[] = ['product_id' => $p->id, 'batch_no' => $this->batchNo(), 'exp' => in_array($p->kind, ['allopathic', 'food', 'device', 'surgical'], true) ? $this->monthEnd(Calc::addDays(Shop::today(), mt_rand(300, 800))) : null, 'packs' => $packs, 'free' => $packs >= 10 && $n === 0 ? intdiv($packs, 10) : 0, 'price' => intdiv($box * $rise * [86, 87, 85, 88, 90, 82][$n], 10000), 'mrp' => intdiv((int) $p->mrp * $rise, 100), 'mrp_pack' => $p->strip_size];
             }
-            $id = Buying::take(['supplier_id' => $this->suppliers[$n], 'invoice_no' => 'N'.mt_rand(10000, 99999), 'invoice_on' => Shop::day(), 'lines' => $lines, 'seen' => ['SHORT_EXPIRY', 'ABOVE_MRP', 'DEARER', 'NEW_MRP', 'TOO_MUCH', 'SAME_INVOICE']])['id'];
-            $n === 4 && $id;
+            Buying::take(['supplier_id' => $this->suppliers[$n], 'invoice_no' => 'N'.mt_rand(10000, 99999), 'invoice_on' => Shop::day(), 'lines' => $lines, 'seen' => ['SHORT_EXPIRY', 'ABOVE_MRP', 'DEARER', 'NEW_MRP', 'TOO_MUCH', 'SAME_INVOICE']]);
         }
     }
 
@@ -585,7 +590,7 @@ final class Demo
         $find = fn (string $name): object => collect($this->products)->firstWhere('name', $name);
         $this->as('pharmacist', $main);
         foreach ([['received', 'রহিমা খাতুন', [['Glumet', 60], ['Amlocor', 28]]], ['matched', 'আবুল হোসেন', [['Azinor', 6]]], ['ready', 'সালমা আক্তার', [['Clavomox', 14], ['Gasverin', 14]]], ['asked', 'কামাল উদ্দিন', [['Clonapin', 30]]]] as [$to, $who, $lines]) {
-            $id = Rx::make(['doctor' => self::DOCTORS[0][0], 'bmdc' => self::DOCTORS[0][1], 'date' => Shop::today(), 'patient' => $who, 'lines' => array_map(fn (array $l): array => ['product_id' => $find($l[0])->id, 'qty' => $l[1], 'dose' => '1+0+1'], $lines)]);
+            $id = Rx::make(['doctor' => self::DOCTORS[0][0], 'bmdc' => self::DOCTORS[0][1], 'date' => Shop::today(), 'patient' => $who, 'lines' => array_map(fn (array $l): array => ['product_id' => $find($l[0])->id, 'qty' => $l[1], 'dose' => '101'], $lines)]);
             foreach (['received' => [], 'matched' => ['matched'], 'ready' => ['matched', 'checked', 'ready'], 'asked' => ['asked']][$to] as $step) {
                 Rx::step($id, $step, $step === 'asked' ? 'মাত্রা স্পষ্ট নয়, চিকিৎসককে ফোন করা হয়েছে' : null);
             }

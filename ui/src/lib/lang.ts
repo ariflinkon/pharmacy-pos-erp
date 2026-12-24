@@ -75,4 +75,4 @@ export function time(at: string | number | null | undefined, only = false): stri
   return only ? text : `${date(d.toISOString().slice(0, 10))}, ${text}`
 }
 
-export { addDays }
+export { addDays, digits as digitsOf }
