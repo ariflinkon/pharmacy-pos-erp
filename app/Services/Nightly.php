@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Services;
+
+use App\Domain\Calc;
+use App\Support\Shop;
+use Illuminate\Support\Facades\DB;
+
+/** What a shop needs once a night: comparing kept balances with the ledgers, expiry, reminders and cleaning up. */
+final class Nightly
+{
+    /** Every place where a kept figure differs from its ledger. Empty when all is well. @return list<array<string, mixed>> */
+    public static function differences(): array
+    {
+        $out = [];
+        $moves = DB::table('stock_moves')->where('shop_id', Shop::id())->groupBy('branch_id', 'batch_id', 'place')->selectRaw('branch_id, batch_id, place, sum(qty) as q');
+        foreach (Shop::table('stock')->leftJoinSub($moves, 'm', fn ($j) => $j->on('m.branch_id', '=', 'stock.branch_id')->on('m.batch_id', '=', 'stock.batch_id')->on('m.place', '=', 'stock.place'))->whereRaw('stock.qty != coalesce(m.q, 0)')->get(['stock.batch_id', 'stock.qty', 'm.q']) as $row) {
+            $out[] = ['what' => 'stock', 'id' => $row->batch_id, 'kept' => $row->qty, 'ledger' => (int) $row->q];
+        }
+        // The money value of the stock in the books is what the batches are worth.
+        $ledger = (int) Shop::table('journal_lines')->where('account', '1200')->sum('amount');
+        $value = (int) Shop::table('stock_moves')->sum('value');
+        if ($ledger !== $value) {
+            $out[] = ['what' => 'stock value', 'kept' => $ledger, 'ledger' => $value];
+        }
+        foreach (Shop::table('money_accounts')->get() as $a) {
+            $sum = (int) Shop::table('journal_lines')->where('money_account_id', $a->id)->sum('amount');
+            $sum === (int) $a->balance || $out[] = ['what' => 'money', 'id' => $a->id, 'kept' => $a->balance, 'ledger' => $sum];
+        }
+        foreach (['1100' => ['balance', 1], '2100' => ['advance', -1]] as $account => [$column, $sign]) {
+            $sums = Shop::table('journal_lines')->where(['account' => $account, 'party' => 'customer'])->groupBy('party_id')->selectRaw('party_id, sum(amount) as s')->pluck('s', 'party_id');
+            foreach (Shop::table('customers')->pluck($column, 'id') as $id => $kept) {
+                $sum = $sign * (int) ($sums[$id] ?? 0);
+                $sum === (int) $kept || $out[] = ['what' => "customer $column", 'id' => $id, 'kept' => (int) $kept, 'ledger' => $sum];
+            }
+        }
+        foreach (Shop::table('bills')->whereNotNull('memo_no')->leftJoin('payments', fn ($j) => $j->on('payments.bill_id', '=', 'bills.id')->on('payments.shop_id', '=', 'bills.shop_id'))->groupBy('bills.id', 'bills.total', 'bills.refunded')->selectRaw('bills.id, bills.total - bills.refunded as due, coalesce(sum(payments.amount), 0) as paid')->havingRaw('due != paid')->get() as $b) {
+            $out[] = ['what' => 'bill', 'id' => $b->id, 'kept' => (int) $b->due, 'ledger' => (int) $b->paid];
+        }
+        foreach (Shop::table('journal_lines')->groupBy('journal_id')->selectRaw('journal_id, sum(amount) as s')->havingRaw('s != 0')->get() as $j) {
+            $out[] = ['what' => 'entry', 'id' => $j->journal_id, 'kept' => 0, 'ledger' => (int) $j->s];
+        }
+        // The register of controlled medicine shows exactly what is there.
+        foreach (Shop::table('products')->where('schedule', 'controlled')->pluck('id') as $product) {
+            foreach (Shop::table('branches')->pluck('id') as $branch) {
+                $have = (int) Shop::table('stock')->where(['product_id' => $product, 'branch_id' => $branch])->sum('qty');
+                $last = (int) Shop::table('registers')->where(['product_id' => $product, 'branch_id' => $branch, 'book' => 'controlled'])->orderByDesc('no')->value('balance');
+                $have === $last || $out[] = ['what' => 'controlled register', 'id' => $product, 'kept' => $last, 'ledger' => $have];
+            }
+        }
+
+        return $out;
+    }
+
+    public static function today(): string
+    {
+        return Calc::day(now()->timestamp);
+    }
+}
