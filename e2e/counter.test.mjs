@@ -82,6 +82,21 @@ test('without internet the sale goes on, and the bill reaches the server by itse
   await context.close()
 })
 
+test('while the server is closed for maintenance the sale goes on, and the bill is sent when it is back', async () => {
+  const { page: p, context } = await open()
+  await go(p, 'counter')
+  await add(p, 'napitol', '1p')
+  // What "php artisan down" answers.
+  await context.route('**/api/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"message":"Service Unavailable"}' }))
+  await p.keyboard.press('F9')
+  await p.waitForSelector('dialog[open]')
+  await p.keyboard.press('Enter')
+  await p.waitForFunction(() => /[A-Z]-\d{6}/.test(document.querySelector('dialog[open]')?.textContent ?? ''))
+  await context.unroute('**/api/v1/**')
+  assert.ok((await p.waitForResponse((x) => x.url().includes('/sync/push') && x.ok(), { timeout: 40000 })).ok())
+  await context.close()
+})
+
 test('13: a price above the MRP cannot be written, and 17: an antibiotic asks for its prescription', async () => {
   const { page: p, context } = await open()
   await go(p, 'counter')

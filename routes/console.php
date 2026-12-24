@@ -4,6 +4,7 @@ use App\Services\Backup;
 use App\Services\Demo;
 use App\Services\Nightly;
 use App\Services\Site;
+use App\Support\Fail;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
@@ -47,7 +48,13 @@ Artisan::command('pharmacy:backup', function (): int {
 
 Artisan::command('pharmacy:restore {file} {--connection=restore}', function (string $file): int {
     $to = (string) $this->option('connection');
-    $n = Backup::restore($file, $to);
+    try {
+        $n = Backup::restore($file, $to);
+    } catch (Fail $e) {
+        $this->error($e->en);
+
+        return 1;
+    }
     $same = Backup::sums() === Backup::sums($to);
     DB::table('backup_runs')->where('file', basename($file))->update(['restored_at' => now(), 'problem' => $same ? null : 'The sums differ from the live database, which has moved on since or is another one.']);
     $this->info("$n rows are back. ".($same ? 'Every ledger has the same sum as the live database.' : 'The sums differ from the live database. That is right when sales were made after the backup.'));

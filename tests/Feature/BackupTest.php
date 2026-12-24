@@ -49,8 +49,18 @@ final class BackupTest extends TestCase
             }
             $how === null || $this->assertSame(0, DB::connection('restore')->table('shops')->count());
         }
+        $this->artisan('pharmacy:restore', ['file' => "$folder/none.phbk"])->expectsOutputToContain('not one of our backups')->assertExitCode(1);
         array_map('unlink', glob("$folder/*"));
         rmdir($folder);
+    }
+
+    public function test_without_a_key_no_half_a_backup_is_left(): void
+    {
+        $folder = sys_get_temp_dir().'/backup-'.uniqid();
+        config(['pharmacy.backup_dir' => $folder, 'pharmacy.backup_key' => null]);
+        $this->artisan('pharmacy:backup')->expectsOutputToContain('BACKUP_KEY is not set')->assertExitCode(1);
+        $this->assertSame([], glob("$folder/*") ?: []);
+        is_dir($folder) && rmdir($folder);
     }
 
     private function damaged(string $file): string

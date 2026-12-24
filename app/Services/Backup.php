@@ -34,6 +34,7 @@ final class Backup
     /** @return string the path */
     public static function make(?string $connection = null): string
     {
+        self::key();
         $db = DB::connection($connection);
         $file = self::dir().'/backup-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)).'.phbk';
         $out = fopen("$file.part", 'wb');
@@ -89,7 +90,7 @@ final class Backup
     {
         $db = DB::connection($connection);
         $db->table('shops')->exists() && throw new Fail('NOT_EMPTY', 'এই database খালি নয়। শুধু খালি database-এ ফেরানো যায়।', 'This database is not empty.', 409);
-        $in = fopen($file, 'rb');
+        $in = is_file($file) ? fopen($file, 'rb') : false;
         $in !== false && fread($in, strlen(self::HEAD)) === self::HEAD || throw new Fail('BAD_FILE', 'এটি আমাদের ব্যাকআপ ফাইল নয়।', 'This is not one of our backups.');
         $columns = [];
         [$n, $count, $end] = [0, 0, false];

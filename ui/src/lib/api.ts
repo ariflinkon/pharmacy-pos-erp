@@ -47,13 +47,13 @@ export async function call<T = any>(method: string, path: string, body?: unknown
     listeners.forEach((f) => f(false))
     throw new Offline()
   }
-  // A gateway in between that answers for a dead server is no answer from the server.
-  if ([502, 503, 504].includes(response.status) && !response.headers.get('content-type')?.includes('json')) {
+  const answer = await response.json().catch(() => ({}))
+  // A gateway in between, or a server closed for maintenance, is no answer from the shop's server: ours always says what is wrong.
+  if ([502, 503, 504].includes(response.status) && !answer.error) {
     listeners.forEach((f) => f(false))
     throw new Offline()
   }
   listeners.forEach((f) => f(true))
-  const answer = await response.json().catch(() => ({}))
   if (!response.ok) throw new ApiError(response.status, answer.error ?? { bn: answer.message, en: answer.message })
   return answer as T
 }
