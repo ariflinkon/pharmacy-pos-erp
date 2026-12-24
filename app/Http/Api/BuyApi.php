@@ -5,6 +5,7 @@ namespace App\Http\Api;
 use App\Domain\Calc;
 use App\Services\Buying;
 use App\Services\Platform;
+use App\Services\Reader;
 use App\Services\Reorder;
 use App\Support\Fail;
 use App\Support\Roles;
@@ -99,6 +100,15 @@ final class BuyApi
         $seen = Buying::look($r->all());
 
         return ['warnings' => $seen['warnings'], 'total' => $seen['total'], 'lines' => array_map(fn (array $l): array => ['line' => $l['line'], 'qty' => $l['qty'], 'total' => $l['total'], 'per_piece' => Calc::perPiece($l['total'], $l['qty'])], $seen['lines'])];
+    }
+
+    /** Lines out of an Excel file or a picture. They fill the sheet on the screen, where a person goes through each. */
+    public function read(Request $r): array
+    {
+        $file = $r->file('file') ?? throw new Fail('BAD_FILE', 'একটি ফাইল বাছুন।', 'Choose a file.');
+        $picture = preg_match('/^(image\/(jpeg|png|webp)|application\/pdf)$/', (string) $file->getMimeType()) === 1;
+
+        return ['picture' => $picture, 'lines' => $picture ? Reader::picture('invoice', (string) $file->get(), (string) $file->getMimeType()) : Reader::table($file->getRealPath(), $file->getClientOriginalName())];
     }
 
     public function take(Request $r): array

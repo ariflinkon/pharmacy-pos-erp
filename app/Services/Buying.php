@@ -215,9 +215,9 @@ final class Buying
         $name = trim((string) ($in['from'] ?? '')) ?: throw new Fail('NO_NAME', 'কোন দোকান থেকে আনলেন লিখুন।', 'Write which shop it came from.');
         $supplier = Shop::table('suppliers')->where(['kind' => 'neighbour', 'name' => $name])->value('id') ?? Shop::insert('suppliers', ['name' => mb_substr($name, 0, 200), 'kind' => 'neighbour', 'return_bp' => 0, 'created_at' => now(), 'updated_at' => now()]);
         $p = Shop::get('products', $in['product_id'] ?? 0);
-        $line = ['product_id' => $p->id, 'batch_no' => $in['batch_no'] ?? '', 'exp' => $in['exp'] ?? '', 'packs' => (int) ($in['qty'] ?? 0), 'per_pack' => 1, 'price' => 0, 'mrp' => (int) ($in['mrp'] ?? 0)];
-        // The price is for all pieces together, so it goes in as VAT-free total on one line.
-        $line['vat'] = max(0, (int) ($in['paid'] ?? 0));
+        // The price is for all pieces together, so they are one pack.
+        $line = ['product_id' => $p->id, 'batch_no' => $in['batch_no'] ?? '', 'exp' => $in['exp'] ?? '', 'packs' => 1, 'per_pack' => max(1, (int) ($in['qty'] ?? 0)), 'price' => max(0, (int) ($in['paid'] ?? 0)), 'mrp' => (int) ($in['mrp'] ?? 0)];
+        (int) ($in['qty'] ?? 0) > 0 || throw new Fail('BAD_QTY', 'কয়টি আনলেন লিখুন।', 'Write how many came.');
 
         return self::take(['uuid' => $in['uuid'] ?? null, 'supplier_id' => $supplier, 'invoice_no' => 'জরুরি '.Shop::day(), 'lines' => [$line], 'seen' => ['SAME_INVOICE', 'SHORT_EXPIRY', 'DEARER', 'NEW_MRP', 'TOO_MUCH', 'ABOVE_MRP'], 'pay' => empty($in['later']) ? (int) ($in['paid'] ?? 0) : 0]);
     }

@@ -9,6 +9,7 @@ use App\Services\Files;
 use App\Services\Links;
 use App\Services\Paper;
 use App\Services\People;
+use App\Services\Reader;
 use App\Services\Rx;
 use App\Support\Fail;
 use App\Support\Roles;
@@ -77,6 +78,16 @@ final class RxApi
         });
 
         return $this->show($id);
+    }
+
+    /** F042: what the picture may say. Each line is offered and has to be accepted by a person. */
+    public function read(int $id): array
+    {
+        Shop::get('prescriptions', $id);
+        $file = Shop::table('files')->where(['subject' => 'prescription', 'subject_id' => $id])->orderByDesc('id')->first() ?? throw new Fail('BAD_FILE', 'আগে প্রেসক্রিপশনের ছবি যোগ করুন।', 'First add a picture of the prescription.');
+        Audit::add('rx.read', 'prescriptions', $id);
+
+        return ['lines' => Reader::picture('prescription', Files::read($file), (string) $file->mime)];
     }
 
     public function step(Request $r, int $id): array

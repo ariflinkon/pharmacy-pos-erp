@@ -176,6 +176,7 @@ $may('buy')->group(function (): void {
     Route::post('orders/{id}/step', [BuyApi::class, 'orderStep'])->whereNumber('id');
     Route::post('orders/{id}/link', [BuyApi::class, 'orderLink'])->whereNumber('id');
     Route::post('purchases/look', [BuyApi::class, 'look']);
+    Route::post('purchases/read', [BuyApi::class, 'read']);
     Route::post('purchases', [BuyApi::class, 'take']);
     Route::post('purchases/quick', [BuyApi::class, 'quick']);
     Route::post('purchases/back', [BuyApi::class, 'back']);
@@ -194,6 +195,7 @@ $may('rx')->group(function (): void {
     Route::get('prescriptions/{id}', [RxApi::class, 'show'])->whereNumber('id');
     Route::post('prescriptions/{id}/lines', [RxApi::class, 'line'])->whereNumber('id');
     Route::post('prescriptions/{id}/step', [RxApi::class, 'step'])->whereNumber('id');                // checking it is for the pharmacist: Rx::step
+    Route::post('prescriptions/{id}/read', [RxApi::class, 'read'])->whereNumber('id');
     Route::get('doctors', [RxApi::class, 'doctors']);
     Route::get('photos', [RxApi::class, 'photos']);
     Route::post('bills/{id}/counsel', [RxApi::class, 'counsel'])->whereNumber('id');
