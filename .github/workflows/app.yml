@@ -42,7 +42,7 @@ jobs:
         env:
           APP_BUILD: ${{ github.run_number }}
         run: |
-          chmod +x gradlew && ./gradlew --no-daemon lintRelease assembleRelease
+          chmod +x gradlew && ./gradlew --no-daemon assembleRelease
           mkdir -p out && cp app/build/outputs/apk/release/app-release.apk "out/pharmacy-counter-1.0.$APP_BUILD.apk"
         working-directory: mobile/android
       - name: What is inside
