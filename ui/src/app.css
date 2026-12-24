@@ -2,6 +2,8 @@
 
 *, *::before, *::after { box-sizing: border-box }
 html, body, #app { height: 100% }
+/* Under the camera and the bars of a phone. Zero in a browser. */
+#app { box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--t15)/1.45 var(--font); -webkit-text-size-adjust: 100% }
 button, input, select, textarea { font: inherit; color: inherit }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }

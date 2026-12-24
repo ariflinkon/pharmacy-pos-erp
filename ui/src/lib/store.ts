@@ -1,6 +1,9 @@
 import { type IDBPDatabase, openDB } from 'idb'
 import { APP } from './api'
 
+/** In a browser the interface of the app keeps its things as the web does. */
+const inFile = async () => APP && (await import('./phone')).NATIVE
+
 /**
  * What the counter keeps on this computer. The web keeps it in IndexedDB and the phone app in an encrypted SQLite file
  * (lib/sqlite.ts); nothing above this line knows which.
@@ -41,7 +44,7 @@ let opened = ''
 export async function openStore(name: string): Promise<Store> {
   if (store && opened === name) return store
   opened = name
-  store = APP ? await (await import('./sqlite')).openSqlite(name) : new Idb(`pharmacy-${name}`)
+  store = await inFile() ? await (await import('./sqlite')).openSqlite(name) : new Idb(`pharmacy-${name}`)
   return store
 }
 
@@ -61,7 +64,7 @@ const key = () => secret ??= (async () => {
 })()
 
 export async function putSecret(box: Box, id: string, value: unknown) {
-  if (APP) return local().put(box, id, value) // the whole file is encrypted there
+  if (await inFile()) return local().put(box, id, value) // the whole file is encrypted there
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(), new TextEncoder().encode(JSON.stringify(value)))
   await local().put(box, id, { iv, data })
@@ -69,7 +72,7 @@ export async function putSecret(box: Box, id: string, value: unknown) {
 
 export async function allSecret<T>(box: Box): Promise<T[]> {
   const rows = await local().all<any>(box)
-  if (APP) return rows
+  if (await inFile()) return rows
   const k = await key()
   return Promise.all(rows.map(async (r) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.iv }, k, r.data))) as T))
 }

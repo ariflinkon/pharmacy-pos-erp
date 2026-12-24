@@ -1,0 +1,13 @@
+{
+  "appId": "app.pharmacycounter",
+  "appName": "ফার্মেসি কাউন্টার",
+  "webDir": "www",
+  "backgroundColor": "#EEF2F1",
+  "loggingBehavior": "none",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "ios": { "contentInset": "never", "webContentsDebuggingEnabled": false },
+  "plugins": {
+    "CapacitorHttp": { "enabled": false },
+    "CapacitorSQLite": { "androidIsEncryption": true, "iosIsEncryption": true, "iosDatabaseLocation": "Library/CapacitorDatabase", "iosKeychainPrefix": "pharmacy" }
+  }
+}

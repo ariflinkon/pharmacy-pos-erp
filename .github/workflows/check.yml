@@ -59,9 +59,10 @@ jobs:
       - name: The built files in the repository are those of this source
         run: git diff --exit-code --stat -- public/build
       - run: composer install --no-interaction --no-progress
-      - run: cp .env.example .env && sed -i 's/^APP_ENV=.*/APP_ENV=local/' .env && php artisan key:generate && php artisan pharmacy:key && php artisan migrate --force && php artisan pharmacy:demo --days=12
+      - run: cp .env.example .env && sed -i 's/^APP_ENV=.*/APP_ENV=local/' .env && php artisan key:generate && sed -i '/^PATIENT_KEY=/d;/^BACKUP_KEY=/d' .env && php artisan pharmacy:key | grep -E '^(PATIENT|BACKUP)_KEY=' >> .env && php artisan migrate --force && php artisan pharmacy:demo --days=12
       - run: npm install --no-save --prefix e2e playwright@1.63.0 && npx --prefix e2e playwright install --with-deps chromium
       - run: |
           PHP_CLI_SERVER_WORKERS=3 php artisan serve --port=8010 &
           sleep 3
-          node --test e2e/counter.test.mjs e2e/contrast.test.mjs
+          npm --prefix ui run build:app
+          node --test e2e/counter.test.mjs e2e/contrast.test.mjs e2e/app.test.mjs

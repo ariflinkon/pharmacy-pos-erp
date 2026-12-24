@@ -71,7 +71,7 @@ function Pair() {
   const work = useWork()
   return (
     <form className="col" style={{ marginTop: 18 }} onSubmit={(e) => { e.preventDefault(); void work.run(async () => {
-      if (APP) { if (!/^https:\/\//.test(where) && !/^http:\/\/(localhost|10\.|192\.168\.)/.test(where)) throw new ApiError(422, { bn: 'ঠিকানা https:// দিয়ে শুরু হবে।', en: 'The address starts with https://.' }); localStorage.setItem('ph.server', where.replace(/\/$/, '')) }
+      if (APP) { if (!/^https:\/\//.test(where) && !/^http:\/\/localhost[:/]/.test(where)) throw new ApiError(422, { bn: 'ঠিকানা https:// দিয়ে শুরু হবে।', en: 'The address starts with https://.' }); localStorage.setItem('ph.server', where.replace(/\/$/, '')) }
       const a = await call<{ device?: string }>('POST', 'pair', { code: code.trim(), kind: APP ? 'app' : 'web' })
       if (a.device) keepTokens({ device: a.device })
       await start()

@@ -5,6 +5,7 @@ import type { Memo } from './types'
 
 /** Opens the share sheet of the phone, or WhatsApp with the text ready. A person presses send; nothing goes out by itself. */
 export async function share(text: string, phone?: string | null): Promise<void> {
+  if (!phone && APP) { const here = await import('./phone'); if (here.NATIVE) return here.shareHere(text) }
   if (!phone && navigator.share) { try { await navigator.share({ text }); return } catch (e) { if ((e as Error).name === 'AbortError') return } }
   const to = phone ? '88' + phone.replace(/^(\+?88)/, '') : ''
   window.open(`https://wa.me/${to}?text=${encodeURIComponent(text)}`, APP ? '_system' : '_blank', 'noopener')

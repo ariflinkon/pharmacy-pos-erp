@@ -20,10 +20,10 @@ export const paper = (width: number) => (width === 210 ? '@page{size:A4;margin:1
 
 /** Prints a page of its own, so nothing of the screen gets on the paper. */
 export async function printHtml(body: string, css: string): Promise<void> {
-  const base = APP ? new URL('.', location.href).href.replace(/\/$/, '') : `${server()}/build`
+  const phone = APP ? await import('./phone') : null
+  const base = APP ? (phone!.NATIVE ? '.' : '') : `${server()}/build`
   const page = `<!doctype html><html lang="bn"><meta charset="utf-8"><title>${esc(document.title)}</title><style>${BASE_CSS.replaceAll('FONTS', `${base}/fonts`)}${css}</style><body>${body}</body></html>`
-  const printer = (window as any).__print as ((html: string) => Promise<void>) | undefined
-  if (printer) return printer(page) // the phone app prints through the phone
+  if (phone?.NATIVE) return phone.printHere(page)
   const frame = Object.assign(document.createElement('iframe'), { title: 'print' })
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
   document.body.append(frame)

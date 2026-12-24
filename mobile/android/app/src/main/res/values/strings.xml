@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ফার্মেসি কাউন্টার</string>
+    <string name="title_activity_main">ফার্মেসি কাউন্টার</string>
+    <string name="package_name">app.pharmacycounter</string>
+    <string name="custom_url_scheme">app.pharmacycounter</string>
+</resources>

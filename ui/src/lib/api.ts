@@ -77,6 +77,7 @@ export async function file(path: string, name?: string) {
   if (!response.ok) throw new ApiError(response.status, (await response.json().catch(() => ({}))).error ?? {})
   const blob = await response.blob()
   const wanted = name ?? /filename="?([^";]+)/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'file'
+  if (APP) { const phone = await import('./phone'); if (phone.NATIVE) return phone.openHere(blob, decodeURIComponent(wanted)) }
   const url = URL.createObjectURL(blob)
   if (blob.type === 'application/pdf' || blob.type.startsWith('image/')) {
     if (window.open(url, '_blank')) { setTimeout(() => URL.revokeObjectURL(url), 60000); return }

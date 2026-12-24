@@ -1,0 +1,22 @@
+{
+  "name": "pharmacy-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The phone app: the interface of ../ui in a shell for Android and iOS",
+  "scripts": {
+    "web": "npm --prefix ../ui run build:app",
+    "sync": "npm run web && cap sync",
+    "android": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

@@ -1,0 +1,69 @@
+name: Phone app
+
+# Builds the Android app as an APK that can be put on a phone by hand. It is not sent to any store. Download it under "Artifacts" of the run.
+on:
+  push:
+    paths: ['mobile/**', 'ui/**', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --prefix ui && npm ci --prefix mobile
+      - run: npm run sync
+        working-directory: mobile
+      # An update installs only over an app signed with the same key. With the secrets APP_KEYSTORE_B64 and APP_KEYSTORE_PASSWORD every
+      # build has your key. Without them each build gets a key of its own that is thrown away, so the older app has to be removed first.
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.APP_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+        run: |
+          KEY="$RUNNER_TEMP/app.keystore"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$KEY"; PASS="$KS_PASS"
+          else
+            PASS="$(openssl rand -hex 20)"; echo "::add-mask::$PASS"
+            keytool -genkeypair -keystore "$KEY" -alias app -keyalg RSA -keysize 2048 -validity 20000 -storepass "$PASS" -keypass "$PASS" -dname "CN=Pharmacy Counter test"
+          fi
+          echo "APP_KEYSTORE=$KEY" >> "$GITHUB_ENV"; echo "APP_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+      - name: Build
+        env:
+          APP_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew && ./gradlew --no-daemon lintRelease assembleRelease
+          mkdir -p out && cp app/build/outputs/apk/release/app-release.apk "out/pharmacy-counter-1.0.$APP_BUILD.apk"
+        working-directory: mobile/android
+      - name: What is inside
+        run: |
+          A=mobile/android/out/*.apk
+          unzip -l $A | grep -E "assets/public/(index.html|fonts/)" 
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs $A | head -3
+      - uses: actions/upload-artifact@v4
+        with: { name: pharmacy-counter-android, path: mobile/android/out/*.apk, retention-days: 30 }
+
+  ios:
+    # Only compiles for the simulator, without a signature. A phone needs an Apple developer account.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --prefix ui && npm ci --prefix mobile
+      - run: npm run sync
+        working-directory: mobile
+      - run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -60
+        working-directory: mobile/ios/App
+        shell: bash -eo pipefail {0}
