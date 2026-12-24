@@ -12,7 +12,12 @@ use Illuminate\Support\Facades\Schedule;
 /*
 | Shared hosting runs one cron line every minute: php artisan schedule:run. There is no worker that stays awake.
 */
-Schedule::call(fn () => Site::ready() && Site::refresh())->everyFiveMinutes()->name('site')->withoutOverlapping();
+// Answers nothing: Laravel takes a false for a failure and would write it to the log.
+Schedule::call(function (): void {
+    if (Site::ready()) {
+        Site::refresh();
+    }
+})->everyFiveMinutes()->name('site')->withoutOverlapping();
 Schedule::command('pharmacy:night')->dailyAt('19:30')->withoutOverlapping();          // UTC, so 1:30 at night in Dhaka
 Schedule::command('pharmacy:backup')->dailyAt('20:00')->withoutOverlapping();
 

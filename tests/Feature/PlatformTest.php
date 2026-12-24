@@ -366,4 +366,12 @@ final class PlatformTest extends TestCase
         $this->as('seller', 'POST', 'feedback', ['id' => $f, 'solution' => 'x'])->assertForbidden();
         $this->as('owner', 'POST', 'feedback', ['id' => $f, 'solution' => 'কথা হয়েছে'])->assertOk();
     }
+
+    public function test_a_quiet_five_minutes_is_not_a_failure(): void
+    {
+        config(['pharmacy.site_url' => 'https://site.test', 'pharmacy.tool_secret' => str_repeat('a', 64)]);
+        $task = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->first(fn ($e): bool => $e->description === 'site');
+        $task->run(app());
+        $this->assertSame(0, $task->exitCode);
+    }
 }
