@@ -6,7 +6,7 @@ import { may } from '../../lib/session'
 import { go } from '../../lib/route'
 import type { Product } from '../../lib/types'
 import { Drug } from '../../ui/Drug'
-import { ask, Btn, Choose, Dialog, Empty, Field, Go, Head, Money, Percent, Pick, Problem, say, Show, Table, Text, useLoad, useWork, Whole } from '../../ui/kit'
+import { ask, Btn, Dialog, Empty, Field, Go, Head, Money, Percent, Pick, Problem, say, Show, Table, Text, useLoad, useWork, Whole } from '../../ui/kit'
 import { Files, FindProduct, FromAccount, type Kept } from '../../ui/more'
 
 interface Claim { id: number; no: string; state: string; supplier: string; amount?: number; due?: number; received?: number; loss?: number; created_at: string; updated_at: string }

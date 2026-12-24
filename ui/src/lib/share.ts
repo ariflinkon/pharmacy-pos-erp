@@ -1,4 +1,4 @@
-import { APP, post, server } from './api'
+import { APP, post } from './api'
 import { t } from './lang'
 import { useSession } from './session'
 import type { Memo } from './types'
@@ -10,9 +10,13 @@ export async function share(text: string, phone?: string | null): Promise<void> 
   window.open(`https://wa.me/${to}?text=${encodeURIComponent(text)}`, APP ? '_system' : '_blank', 'noopener')
 }
 
-/** Never a medicine or an illness in the text: only the shop, the amount and a link that ends. */
-export async function shareMemo(m: Memo, phone?: string | null) {
-  const { token } = await post<{ token: string }>('links', { kind: 'memo', id: m.id })
-  await share(t(`${useSession.getState().me!.shop.name}: আপনার মেমো ${linkTo(token)}`, `${useSession.getState().me!.shop.name}: your memo ${linkTo(token)}`), phone)
+/** Never a medicine or an illness in the text: only the shop, the amount and a link that ends. The words come from the server. */
+export async function tell(kind: 'refill' | 'arrived' | 'due' | 'recall' | 'memo', who: { customer_id?: number | null; bill_id?: number; phone?: string | null }) {
+  const a = await post<{ text: { bn: string; en: string }; phone: string | null }>('messages', { kind, ...who })
+  await share(t(a.text.bn, a.text.en), who.phone ?? a.phone)
 }
-export const linkTo = (token: string) => `${APP ? server() : location.origin + server()}/l/${token}`
+export async function shareMemo(m: Memo, phone?: string | null) {
+  const { url } = await post<{ url: string }>('links', { kind: 'memo', id: m.id })
+  const shop = useSession.getState().me!.shop.name
+  await share(t(`${shop}: আপনার মেমো ${url}`, `${shop}: your memo ${url}`), phone)
+}

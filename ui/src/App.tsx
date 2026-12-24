@@ -138,7 +138,7 @@ function Shell({ path }: { path: string }) {
       <div>
         {me.shop.training && <div className="strip-note"><b>{t('প্রশিক্ষণ মোড', 'Training')}</b>{t('এখানকার বিক্রি ও মজুদ আসল হিসাবে যাবে না।', 'Nothing here reaches the real books.')}<Btn small onClick={async () => { await post('training/leave'); location.href = href('') }}>{t('আসল দোকানে ফিরুন', 'Back to the real shop')}</Btn></div>}
         {pack.state === 'grace' && may('settings') && <div className="strip-note">{t(`প্যাকেজের মেয়াদ শেষ। ${time(pack.grace_until)} পর্যন্ত সব চলবে।`, `The package has ended. Everything works until ${time(pack.grace_until)}.`)}</div>}
-        {pack.state === 'ended' && <div className="strip-note stop">{t('প্যাকেজের মেয়াদ শেষ, তাই নতুন বিল বন্ধ। আগের সব তথ্য, রেজিস্টার ও পরিদর্শনের ফাইল দেখা ও নামানো যাবে।', 'The package has ended, so no new bills. All data, registers and inspection files can still be seen and downloaded.')}</div>}
+        {!['active', 'grace', 'demo'].includes(pack.state) && <div className="strip-note stop">{t('প্যাকেজের মেয়াদ শেষ, তাই নতুন বিল বন্ধ। আগের সব তথ্য, রেজিস্টার ও পরিদর্শনের ফাইল দেখা ও নামানো যাবে।', 'The package has ended, so no new bills. All data, registers and inspection files can still be seen and downloaded.')}</div>}
         {s.refused > 0 && <div className="strip-note stop">{t(`অফলাইনের ${n(s.refused)}টি কাজ সার্ভার নেয়নি।`, `The server did not take ${s.refused} things done offline.`)}<Btn small onClick={() => setOpen('sync')}>{t('দেখুন', 'See')}</Btn></div>}
         {here && here.tabs.length > 1 && <nav className="tabs" aria-label={here.p.name()}>{here.tabs.map((x) => <a key={x.path} {...link(full(here.p, x))} aria-current={x === tab ? 'page' : undefined}>{x.name()}</a>)}</nav>}
       </div>
