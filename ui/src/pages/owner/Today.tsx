@@ -39,7 +39,7 @@ export function Approvals() {
     <div className="page" style={{ maxWidth: 760 }}>
       <Head title={t('অনুমতি', 'Approvals')} />
       <Show of={of}>{(d) => (!d.approvals.length ? <Empty title={t('কেউ অনুমতির অপেক্ষায় নেই', 'Nobody is waiting')}><p>{t('সীমার বেশি ছাড়, বিল বাতিল, বড় সমন্বয় বা বাকির সীমা ছাড়ালে এখানে আসে। ফোন থেকেও হ্যাঁ বা না বলা যায়।', 'Discounts over the limit, cancelled bills, large adjustments and credit over the limit come here, also on your phone.')}</p></Empty>
-        : d.approvals.map((a) => <div key={a.id} className="sheet pad" style={{ marginBottom: 10 }}><div className="row top wrap"><div className="grow"><b>{a.summary}</b>{!!a.amount && <span className="soft"> {taka(a.amount)}</span>}<div>{a.reason}</div><div className="small soft">{a.by}, {time(a.at)}</div></div><div className="row"><Btn onClick={() => decide(a, false)}>{t('না', 'No')}</Btn><Btn main onClick={() => decide(a, true)}>{t('হ্যাঁ, দিন', 'Yes')}</Btn></div></div></div>))}</Show>
+        : d.approvals.map((a) => <div key={a.id} className="sheet pad" style={{ marginBottom: 10 }}><div className="row top wrap"><div className="grow"><b>{a.summary}</b>{!!a.amount && <span className="soft"> {taka(a.amount)}</span>}<div>{a.reason}</div><div className="small soft">{a.by}, {time(a.at)}</div></div>{a.state !== 'open' ? <span className="soft">{a.state === 'no' ? t('না বলা হয়েছে', 'refused') : a.state === 'used' ? t('দেওয়া হয়েছে, কাজ শেষ', 'allowed and done') : t('দেওয়া হয়েছে', 'allowed')}</span> : <div className="row"><Btn onClick={() => decide(a, false)}>{t('না', 'No')}</Btn><Btn main onClick={() => decide(a, true)}>{t('হ্যাঁ, দিন', 'Yes')}</Btn></div>}</div></div>))}</Show>
     </div>
   )
 }

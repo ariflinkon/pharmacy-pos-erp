@@ -19,6 +19,8 @@ import { StripView } from '../ui/Strip'
 import { DiscountDialog, DoseDialog, PatientDialog, RxDialog, ServiceDialog, WantDialog } from './counter/Dialogs'
 import { Done, Pay } from './counter/Pay'
 import { ShiftBar } from './counter/Shift'
+import { useCustomerScreen } from './counter/CustomerScreen'
+import { Camera } from '../ui/Camera'
 
 export type Open = null | { what: 'patient' | 'discount' | 'pay' | 'rx' | 'service' } | { what: 'want'; name?: string; item?: Item } | { what: 'dose'; line: string } | { what: 'opening'; product: Product; scan?: Scan } | { what: 'learn'; scan: Scan } | { what: 'alike'; item: Item; other: string; scan?: Scan } | { what: 'done'; memo: Memo } | { what: 'new'; name: string }
 
@@ -43,6 +45,8 @@ export function Counter() {
   const alerts = useAlerts(bill, view)
   const unanswered = alerts.filter((a) => a.level < 3 && !bill.safety[a.rule])
   const today = day(now())
+  const [camera, setCamera] = useState(false)
+  useCustomerScreen(view, open?.what === 'done' ? { total: open.memo.total, back: Math.max(0, (open.memo.tendered ?? 0) - open.memo.payments.filter((p) => !['due', 'advance'].includes(p.method)).reduce((s, p) => s + p.amount, 0)) } : null)
 
   const toFind = useCallback(() => { setFocus(null); setTimeout(() => find.current?.focus()) }, [])
   useEffect(() => { if (matchMedia('(pointer: fine)').matches) toFind() }, [bill.uuid])
@@ -142,6 +146,7 @@ export function Counter() {
               else if (e.key.length === 1 && typed.current.length > 60) typed.current = []
             }} />
           <kbd>{keyFor('find')}</kbd>
+          <span className="only-touch"><Btn onClick={() => setCamera(true)}>{t('স্ক্যান', 'Scan')}</Btn></span>
           {text.trim() !== '' && <Hits hits={hits} at={at} text={text} onPick={(i) => put(i)} onWant={() => setOpen({ what: 'want', name: text })} onNew={() => setOpen({ what: 'new', name: text })} />}
         </div>
         <div className="c-bill" role="grid" aria-label={t('বিলের লাইন', 'Lines of the bill')}>
@@ -172,6 +177,7 @@ export function Counter() {
       {open?.what === 'dose' && <DoseDialog bill={bill} line={bill.lines.find((l) => l.id === open.line)!} onClose={() => { setOpen(null); toFind() }} />}
       {open?.what === 'want' && <WantDialog name={open.name ?? ''} item={open.item} onClose={() => { setText(''); close() }} />}
       {open?.what === 'service' && <ServiceDialog onPick={(i) => { setOpen(null); void put(i) }} onClose={close} />}
+      {camera && <Camera onRead={(raw) => { if (!scanned(raw)) { sound('bad'); setCamera(false); setOpen({ what: 'learn', scan: readCode(raw) }) } }} onClose={() => setCamera(false)} />}
       {open?.what === 'rx' && <RxDialog bill={bill} view={view} onClose={close} onDone={() => { setOpen(null); setTimeout(() => act('pay')) }} />}
       {open?.what === 'pay' && <Pay bill={bill} view={view} onClose={close} onDone={(memo) => setOpen({ what: 'done', memo })} />}
       {open?.what === 'done' && <Done memo={open.memo} onClose={() => { setOpen(null); toFind() }} />}

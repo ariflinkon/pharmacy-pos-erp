@@ -87,10 +87,13 @@ export function App() {
   const state = useSession((s) => s.state)
   const path = usePath()
   const [, again] = useState(0)
-  useEffect(() => { void start(); const f = () => again((x) => x + 1); addEventListener('ph-lang', f); return () => removeEventListener('ph-lang', f) }, [])
+  const admin = /^admin(\/|$)/.test(path)
+  useEffect(() => { if (!admin) void start(); const f = () => again((x) => x + 1); addEventListener('ph-lang', f); return () => removeEventListener('ph-lang', f) }, [])
   if (path === 'screen') return <Suspense fallback={null}><CustomerScreen /></Suspense>
+  if (admin) return <><Suspense fallback={<Bones />}><Admin path={path} /></Suspense><Asker /><Toasts /></>
   return <>{state === 'start' ? <Bones /> : state === 'door' ? <Door /> : <Shell path={path} />}<Asker /><Toasts /></>
 }
+const Admin = lazy(async () => ({ default: (await import('./pages/admin/index')).Admin }))
 const CustomerScreen = of(() => import('./pages/counter/CustomerScreen'), 'CustomerScreen')
 const Phone = of(() => import('./pages/phone/index'), 'Phone')
 

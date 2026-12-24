@@ -76,6 +76,7 @@ function Counter() {
       {s.on('lookalike_ask', 'প্রায় একই নামের ওষুধ হলে জিজ্ঞেস করবে', 'Ask when two names look alike')}
       {s.on('cashier_separate', 'বিল করেন একজন, টাকা নেন আরেকজন', 'One bills, another takes the money', ['বিক্রেতার বিল ক্যাশ কাউন্টারে যায়', 'Bills go to the cash desk'])}
       {s.on('customer_screen', 'ক্রেতার দিকে দ্বিতীয় পর্দা', 'A second screen for the customer')}
+      {s.get('customer_screen') && <Field label={t('সেখানে যে বিকাশ বা নগদ নম্বরের QR দেখাবে', 'Number for the payment QR there')}><Text value={s.get('pay_number') ?? ''} onChange={(v) => s.set('pay_number', v)} /></Field>}
       {s.on('rx_queue', 'প্রেসক্রিপশন সারিতে যাবে, ফার্মাসিস্ট দেখার পর বিল', 'Prescriptions queue until the pharmacist has checked them')}
       {s.Save}</div>
       <div className="sheet pad col"><h2>{t('কীবোর্ড শর্টকাট', 'Keyboard shortcuts')}</h2><p className="small soft">{t('ঘরে চাপ দিয়ে নতুন কী চাপুন।', 'Press a box, then the new key.')}</p>

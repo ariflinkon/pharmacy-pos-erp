@@ -33,7 +33,7 @@ final class Shop
         'rx_queue' => false, 'scan_check' => false, 'alert_days' => [180, 90, 60, 30], 'lead_days' => 3, 'cover_days' => 15, 'safety_days' => 5, 'refill_before' => 3,
         'fridge_min' => 20, 'fridge_max' => 80, 'room_max' => 300, 'rx_photo_months' => 24, 'invoice_months' => 24, 'reader_on' => false, 'order_page' => false, 'order_slug' => null,
         'memo_width' => 80, 'sounds' => true, 'keys' => [], 'recent_health_days' => 90, 'lookalike_ask' => true, 'closing_blind' => true, 'member_discount_bp' => 0, 'bonus_bp' => 0, 'label_size' => '38x25',
-        'customer_screen' => false, 'default_credit_limit' => 0, 'order_min_stock_first' => true,
+        'customer_screen' => false, 'pay_number' => null, 'default_credit_limit' => 0, 'order_min_stock_first' => true,
     ];
 
     public static function enter(object $shop, ?object $staff = null, ?object $device = null, ?int $branch = null): void

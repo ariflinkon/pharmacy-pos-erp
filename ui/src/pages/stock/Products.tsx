@@ -49,7 +49,7 @@ export function Products() {
             {rows.length > most && <p style={{ marginTop: 10 }}><Btn onClick={() => setMost(most + 300)}>{t(`আরও ${n(rows.length - most)}টি`, `${rows.length - most} more`)}</Btn></p>}
             {!rows.length && <p className="soft pad">{t('এই খোঁজে কিছু মেলেনি।', 'Nothing matches.')}</p>}
           </div>
-          {open && <One key={open} id={open} onClose={() => pick(null)} again={of.again} />}
+          {open && <OneProduct key={open} id={open} onClose={() => pick(null)} again={of.again} />}
         </div>
       ))}</Show>
       {adding && <NewProduct name={find} onClose={() => setAdding(false)} onMade={(p) => { setAdding(false); of.again(); pick(p.id) }} />}
@@ -61,7 +61,7 @@ interface Batch { id: number; batch_no: string; exp: string | null; mrp: number;
 interface Move { id: number; at: string; reason: string; place: string; qty: number; after: number; note: string | null; by: string | null; batch_no: string; branch_id: number; ref_type: string | null; ref_id: number | null }
 interface Full { product: Product & Record<string, any>; batches: Batch[]; moves: Move[]; codes: string[]; shelves: number[]; branches: Record<string, string> }
 
-function One({ id, onClose, again }: { id: number; onClose: () => void; again: () => void }) {
+export function OneProduct({ id, onClose, again }: { id: number; onClose: () => void; again: () => void }) {
   const of = useLoad<Full>(`products/${id}`)
   const [open, setOpen] = useState<null | 'edit' | 'place' | 'opening' | 'label' | { adjust: Batch }>(null)
   const done = () => { setOpen(null); of.again(); again() }

@@ -7,6 +7,7 @@ import { mmyy, n, showQty, t, taka, time } from '../../lib/lang'
 import { sound } from '../../lib/sound'
 import { may } from '../../lib/session'
 import { go } from '../../lib/route'
+import { Camera } from '../../ui/Camera'
 import { Drug, edge } from '../../ui/Drug'
 import { Btn, Go, Head, Problem, say, Show, Table, Text, useLoad, useWork } from '../../ui/kit'
 
@@ -54,8 +55,10 @@ export function Sheet({ c: first, onBack }: { c: Open; onBack: () => void }) {
     if (qty === l.counted) return
     await work.run(async () => { await post(`counts/${c.id}`, { batch_id: l.batch_id, counted: qty }); setC((o) => ({ ...o, lines: o.lines.map((x) => (x.batch_id === l.batch_id ? { ...x, counted: qty } : x)) })) })
   }
-  const read = () => {
-    const s = readCode(scan)
+  const [camera, setCamera] = useState(false)
+  const read = (raw = scan) => {
+    const s = readCode(raw)
+    setCamera(false)
     const product = codes.get(s.code) ?? codes.get(s.gtin ?? '')
     const line = c.lines.find((l) => l.product_id === product && (!s.batch || l.batch_no === s.batch))
     setScan('')
@@ -68,7 +71,7 @@ export function Sheet({ c: first, onBack }: { c: Open; onBack: () => void }) {
   return (
     <div className="page">
       <Head title={c.kind === 'controlled' ? t('নিয়ন্ত্রিত ওষুধের গণনা', 'Count of controlled medicine') : (c.shelf ?? t('গণনা', 'Count'))} note={live ? t(`${n(left)}টি ব্যাচ বাকি`, `${left} batches left`) : STATE(c.state)}>
-        {live && <form onSubmit={(e) => { e.preventDefault(); read() }} style={{ width: 200 }}><Text value={scan} onChange={setScan} placeholder={t('প্যাকেট স্ক্যান', 'Scan a pack')} aria-label={t('প্যাকেট স্ক্যান', 'Scan a pack')} /></form>}
+        {live && <Btn onClick={() => setCamera(true)}>{t('ক্যামেরা', 'Camera')}</Btn>}{camera && <Camera onRead={read} onClose={() => setCamera(false)} />}{live && <form onSubmit={(e) => { e.preventDefault(); read() }} style={{ width: 200 }}><Text value={scan} onChange={setScan} placeholder={t('প্যাকেট স্ক্যান', 'Scan a pack')} aria-label={t('প্যাকেট স্ক্যান', 'Scan a pack')} /></form>}
         <Btn onClick={onBack}>{t('ফিরে যান', 'Back')}</Btn>
         {live && <Btn main disabled={work.busy || left === c.lines.length} onClick={() => work.run(async () => { const a = await post(`counts/${c.id}/finish`); say(a.differences ? t(`${n(a.differences)}টি পার্থক্য অনুমোদনের জন্য গেল।`, `${a.differences} differences sent for approval.`) : t('সব মিলেছে।', 'Everything matches.')); if (a.differences) await refresh(); else onBack() })}>{t('গণনা শেষ', 'Finish the count')}</Btn>}
       </Head>

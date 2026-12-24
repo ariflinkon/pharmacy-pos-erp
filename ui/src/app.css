@@ -325,3 +325,19 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
 .reports nav button[aria-current] { background: var(--brand-wash); font-weight: 600; box-shadow: inset 3px 0 0 var(--brand) }
 .only-small { display: none }
 @media (max-width: 900px) { .reports { grid-template-columns: minmax(0, 1fr) } .only-small { display: block } .only-big { display: none } }
+
+/* the camera, the phone and the screen that faces the customer */
+.camera { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #000; border-radius: 4px }
+.phone { max-width: 620px; display: flex; flex-direction: column; gap: 12px }
+.found { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; text-align: left; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font: inherit }
+button.found { cursor: pointer }
+button.found:hover { border-color: var(--brand) }
+.facing { height: 100dvh; display: flex; flex-direction: column; padding: 28px 36px; background: var(--paper); color: var(--ink); font-size: var(--t24) }
+.facing h1 { font-size: var(--t18); color: var(--soft); margin-bottom: 16px }
+.facing ul { list-style: none; margin: 0; padding: 0; flex: 1; overflow: auto }
+.facing li { display: grid; grid-template-columns: minmax(0, 1fr) auto 130px; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.facing .foot { padding-top: 18px; font-size: var(--t18) }
+.facing .end b { font-size: 72px; line-height: 1.1 }
+.facing .hello, .facing div.end:not(.num) { margin: auto; text-align: center; font-size: var(--t40) }
+.only-touch { display: none }
+@media (pointer: coarse) { .only-touch { display: inline-flex } .c-find kbd { display: none } }

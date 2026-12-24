@@ -1,0 +1,235 @@
+{
+  "_Ages-BS1jWdkK.js": {
+    "file": "assets/Ages-BS1jWdkK.js",
+    "name": "Ages",
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "_Products-Cjlu0KrK.js": {
+    "file": "assets/Products-Cjlu0KrK.js",
+    "name": "Products",
+    "imports": [
+      "src/main.tsx",
+      "_more--B_B9G-d.js",
+      "_words-BuSBMCUB.js"
+    ]
+  },
+  "_Today-OEjllaC9.js": {
+    "file": "assets/Today-OEjllaC9.js",
+    "name": "Today",
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "_more--B_B9G-d.js": {
+    "file": "assets/more--B_B9G-d.js",
+    "name": "more",
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "_words-BuSBMCUB.js": {
+    "file": "assets/words-BuSBMCUB.js",
+    "name": "words",
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "node_modules/@capacitor-community/sqlite/dist/esm/web.js": {
+    "file": "assets/web-D9qLcXZH.js",
+    "name": "web",
+    "src": "node_modules/@capacitor-community/sqlite/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/lib/sqlite.ts"
+    ]
+  },
+  "node_modules/barcode-detector/dist/es/ponyfill.js": {
+    "file": "assets/ponyfill-KNKPzPPK.js",
+    "name": "ponyfill",
+    "src": "node_modules/barcode-detector/dist/es/ponyfill.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/zxing-wasm/dist/reader/zxing_reader.wasm": {
+    "file": "assets/zxing_reader-xXr49bmf.wasm",
+    "src": "node_modules/zxing-wasm/dist/reader/zxing_reader.wasm"
+  },
+  "node_modules/zxing-wasm/dist/reader/zxing_reader.wasm?url": {
+    "file": "assets/zxing_reader-BfrfrggN.js",
+    "name": "zxing_reader",
+    "src": "node_modules/zxing-wasm/dist/reader/zxing_reader.wasm?url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/zxing_reader-xXr49bmf.wasm"
+    ]
+  },
+  "src/lib/sqlite.ts": {
+    "file": "assets/sqlite-DHmFAlVF.js",
+    "name": "sqlite",
+    "src": "src/lib/sqlite.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx"
+    ],
+    "dynamicImports": [
+      "node_modules/@capacitor-community/sqlite/dist/esm/web.js"
+    ]
+  },
+  "src/main.tsx": {
+    "file": "assets/main-CASmHpgz.js",
+    "name": "main",
+    "src": "src/main.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/lib/sqlite.ts",
+      "node_modules/barcode-detector/dist/es/ponyfill.js",
+      "node_modules/zxing-wasm/dist/reader/zxing_reader.wasm?url",
+      "src/pages/stock/index.tsx",
+      "src/pages/rx/index.tsx",
+      "src/pages/buy/index.tsx",
+      "src/pages/accounts/index.tsx",
+      "src/pages/owner/index.tsx",
+      "src/pages/counter/Cash.tsx",
+      "src/pages/counter/PastBills.tsx",
+      "src/pages/counter/Wants.tsx",
+      "src/pages/counter/Delivery.tsx",
+      "src/pages/stock/Shelves.tsx",
+      "src/pages/admin/index.tsx",
+      "src/pages/phone/index.tsx"
+    ],
+    "css": [
+      "assets/main-CsVSiLWB.css"
+    ]
+  },
+  "src/pages/accounts/index.tsx": {
+    "file": "assets/accounts-qXIcxJwV.js",
+    "name": "accounts",
+    "src": "src/pages/accounts/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_more--B_B9G-d.js",
+      "_Ages-BS1jWdkK.js"
+    ]
+  },
+  "src/pages/admin/index.tsx": {
+    "file": "assets/admin-fSbBiD9O.js",
+    "name": "admin",
+    "src": "src/pages/admin/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_more--B_B9G-d.js",
+      "_words-BuSBMCUB.js"
+    ]
+  },
+  "src/pages/buy/index.tsx": {
+    "file": "assets/buy-CjdTY_Ka.js",
+    "name": "buy",
+    "src": "src/pages/buy/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_more--B_B9G-d.js"
+    ]
+  },
+  "src/pages/counter/Cash.tsx": {
+    "file": "assets/Cash-DPLaqKj4.js",
+    "name": "Cash",
+    "src": "src/pages/counter/Cash.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/counter/Delivery.tsx": {
+    "file": "assets/Delivery-DYOChoUV.js",
+    "name": "Delivery",
+    "src": "src/pages/counter/Delivery.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/counter/PastBills.tsx": {
+    "file": "assets/PastBills-Dd85Ug8_.js",
+    "name": "PastBills",
+    "src": "src/pages/counter/PastBills.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_more--B_B9G-d.js",
+      "_Today-OEjllaC9.js"
+    ]
+  },
+  "src/pages/counter/Wants.tsx": {
+    "file": "assets/Wants-C5DeiB10.js",
+    "name": "Wants",
+    "src": "src/pages/counter/Wants.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/owner/index.tsx": {
+    "file": "assets/owner-DXXxWy_q.js",
+    "name": "owner",
+    "src": "src/pages/owner/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Today-OEjllaC9.js",
+      "src/main.tsx",
+      "_more--B_B9G-d.js"
+    ],
+    "dynamicImports": [
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/phone/index.tsx": {
+    "file": "assets/phone-7DX82a02.js",
+    "name": "phone",
+    "src": "src/pages/phone/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_Today-OEjllaC9.js",
+      "_Products-Cjlu0KrK.js"
+    ]
+  },
+  "src/pages/rx/index.tsx": {
+    "file": "assets/rx-Dt9tAbwW.js",
+    "name": "rx",
+    "src": "src/pages/rx/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx",
+      "_more--B_B9G-d.js",
+      "_Ages-BS1jWdkK.js"
+    ]
+  },
+  "src/pages/stock/Shelves.tsx": {
+    "file": "assets/Shelves-CfrlGmWu.js",
+    "name": "Shelves",
+    "src": "src/pages/stock/Shelves.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "src/pages/stock/index.tsx": {
+    "file": "assets/stock-Dt4EIGQb.js",
+    "name": "stock",
+    "src": "src/pages/stock/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Products-Cjlu0KrK.js",
+      "src/main.tsx",
+      "_more--B_B9G-d.js",
+      "_words-BuSBMCUB.js"
+    ],
+    "dynamicImports": [
+      "src/main.tsx"
+    ]
+  }
+}
