@@ -47,10 +47,10 @@ $case = 'CASE branch_id '.implode(' ', array_map(fn (int $b, int $i): string => 
 
 // Batches and stock: each new product three batches in each branch.
 DB::statement("INSERT INTO batches (shop_id, product_id, batch_no, exp, mrp, pack, strip_size, box_size, cost_total, cost_qty, state, changed_at, created_at, updated_at)
-    SELECT p.shop_id, p.id, CONCAT('Z', n.n, p.id), LAST_DAY(DATE_ADD(CURDATE(), INTERVAL MOD(p.id * 7 + n.n * 11, 36) MONTH)), 5000, 10, 10, 10, 40000, 100, 'ok', NOW(), NOW(), NOW()
+    SELECT p.shop_id, p.id, CONCAT('CRW-', n.n, '-', p.id), LAST_DAY(DATE_ADD(CURDATE(), INTERVAL MOD(p.id * 7 + n.n * 11, 36) MONTH)), 5000, 10, 10, 10, 40000, 100, 'ok', NOW(), NOW(), NOW()
     FROM products p JOIN (SELECT 1 n UNION SELECT 2 UNION SELECT 3) n WHERE p.shop_id = ? AND p.name IN (SELECT brand FROM medicines WHERE source = 'crowd')", [$shop]);
 DB::statement("INSERT INTO stock (shop_id, branch_id, batch_id, product_id, place, qty, loose, changed_at)
-    SELECT b.shop_id, br.id, b.id, b.product_id, 'shelf', 40, 0, NOW() FROM batches b JOIN branches br ON br.shop_id = b.shop_id WHERE b.shop_id = ? AND b.batch_no LIKE 'Z%'", [$shop]);
+    SELECT b.shop_id, br.id, b.id, b.product_id, 'shelf', 40, 0, NOW() FROM batches b JOIN branches br ON br.shop_id = b.shop_id WHERE b.shop_id = ? AND b.batch_no LIKE 'CRW-%'", [$shop]);
 
 // The bills with everything that hangs on them, moved up in id each time.
 $tables = ['bills' => [], 'bill_lines' => ['bill_id' => 'bills'], 'payments' => ['bill_id' => 'bills'], 'stock_moves' => [], 'journals' => [], 'journal_lines' => ['journal_id' => 'journals']];

@@ -156,19 +156,25 @@ final class Care
     // ------------------------------------------------------------------ fridge, room and power (F063, F064)
 
     /** @return array<string, mixed> */
-    public static function temperature(?int $shelf, int $tenths, string $source = 'hand'): array
+    public static function temperature(?int $shelf, int $tenths, string $source = 'hand', bool $known = false): array
     {
         $tenths > -500 && $tenths < 700 || throw new Fail('BAD_DEGREES', 'তাপমাত্রা ঠিক করে লিখুন, যেমন ৪.৫।', 'Correct the temperature, such as 4.5.');
         $place = $shelf === null ? null : Shop::get('shelves', $shelf);
         $fridge = $place?->kind === 'fridge';
-        $outside = $fridge ? $tenths < (int) Shop::setting('fridge_min') || $tenths > (int) Shop::setting('fridge_max') : $tenths > (int) Shop::setting('room_max');
+        $outside = self::outside($shelf, $tenths);
         $id = Shop::insert('temperatures', ['branch_id' => Shop::branch(), 'shelf_id' => $shelf, 'tenths' => $tenths, 'outside' => $outside, 'source' => $source, 'staff_id' => Shop::staffId(), 'at' => now()]);
-        if ($outside) {
+        if ($outside && ! $known) {
             $risk = $fridge ? self::atRisk() : [];
             Notices::add("temp:$id", 1, ($place->name ?? 'ঘর').': তাপমাত্রা '.Say::bn(number_format($tenths / 10, 1)).'°। '.($fridge ? count($risk).'টি ব্যাচ ঝুঁকিতে, ফার্মাসিস্টের সিদ্ধান্ত লিখুন।' : 'সীমার বাইরে।'), ($place->name ?? 'Room').': '.number_format($tenths / 10, 1).'°, outside the limit.', 'stock/fridge', array_sum(array_column($risk, 'value')), ['owner', 'manager', 'pharmacist']);
         }
 
         return ['id' => $id, 'outside' => $outside];
+    }
+
+    public static function outside(?int $shelf, int $tenths): bool
+    {
+        return $shelf !== null && Shop::get('shelves', $shelf)->kind === 'fridge'
+            ? $tenths < (int) Shop::setting('fridge_min') || $tenths > (int) Shop::setting('fridge_max') : $tenths > (int) Shop::setting('room_max');
     }
 
     /** Cold medicine in this branch now. @return list<array<string, mixed>> */

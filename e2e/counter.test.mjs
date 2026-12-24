@@ -5,7 +5,7 @@ import { go, latin, open, poisha, quit } from './open.mjs'
 after(quit)
 const total = async (p) => poisha(await p.getByTestId('total').innerText())
 /** OTC things that both demo shops keep: no prescription is asked. */
-const add = async (p, name, qty) => { await p.keyboard.type(name, { delay: 45 }); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.activeElement?.closest('.b-line')); await p.keyboard.type(qty); await p.keyboard.press('Enter') }
+const add = async (p, name, qty) => { await p.keyboard.type(name, { delay: 45 }); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.activeElement?.closest('.b-line')); await p.keyboard.type(qty); await p.keyboard.press('Enter'); await p.waitForFunction(() => !document.activeElement?.closest('.b-line')) }
 
 test('29: three medicines, the money and the memo with the keyboard alone', async () => {
   const { page: p, context } = await open()

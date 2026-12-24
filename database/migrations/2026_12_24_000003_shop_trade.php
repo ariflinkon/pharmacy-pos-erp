@@ -142,6 +142,7 @@ return new class extends Migration
         });
         Tenant::create('bill_lines', function (Blueprint $t): void {
             Tenant::ref($t, 'bill_id', 'bills');
+            Tenant::ref($t, 'branch_id', 'branches');              // of the bill, kept here too: every report asks by branch
             $t->unsignedSmallInteger('no');
             Tenant::ref($t, 'product_id', 'products');
             Tenant::ref($t, 'batch_id', 'batches', true);               // null for a service
@@ -164,6 +165,7 @@ return new class extends Migration
             $t->date('day');
             $t->index(['shop_id', 'product_id', 'day']);
             $t->index(['shop_id', 'batch_id']);
+            $t->index(['shop_id', 'branch_id', 'product_id', 'day', 'qty', 'net'], 'bill_lines_speed');
             $t->index(['shop_id', 'day']);
         });
         Tenant::create('payments', function (Blueprint $t): void {

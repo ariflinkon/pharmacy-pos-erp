@@ -55,7 +55,7 @@ final class Reorder
     public static function season(int $branch): array
     {
         $year = Calc::addDays(Shop::today(), -365);
-        $sum = fn (string $from, string $to): array => Shop::table('bill_lines')->join('bills', 'bills.id', '=', 'bill_lines.bill_id')->where('bills.branch_id', $branch)->whereBetween('bill_lines.day', [$from, $to])->groupBy('bill_lines.product_id')->selectRaw('bill_lines.product_id, sum(bill_lines.qty - bill_lines.returned) as q')->pluck('q', 'product_id')->map(fn ($q): int => (int) $q)->all();
+        $sum = fn (string $from, string $to): array => Shop::table('bill_lines')->where('bill_lines.branch_id', $branch)->whereBetween('bill_lines.day', [$from, $to])->groupBy('bill_lines.product_id')->selectRaw('bill_lines.product_id, sum(bill_lines.qty - bill_lines.returned) as q')->pluck('q', 'product_id')->map(fn ($q): int => (int) $q)->all();
         $next = $sum($year, Calc::addDays($year, 29));
         $before = $sum(Calc::addDays($year, -30), Calc::addDays($year, -1));
         $out = [];
@@ -72,7 +72,7 @@ final class Reorder
     /** By the money of the last 90 days: A is the first 80%, B up to 95%. @return array<int, string> */
     public static function abc(int $branch): array
     {
-        $rows = Shop::table('bill_lines')->join('bills', 'bills.id', '=', 'bill_lines.bill_id')->where('bills.branch_id', $branch)->where('bill_lines.day', '>=', Calc::addDays(Shop::today(), -90))->groupBy('bill_lines.product_id')->selectRaw('bill_lines.product_id, sum(bill_lines.net) as v')->orderByDesc('v')->pluck('v', 'product_id');
+        $rows = Shop::table('bill_lines')->where('bill_lines.branch_id', $branch)->where('bill_lines.day', '>=', Calc::addDays(Shop::today(), -90))->groupBy('bill_lines.product_id')->selectRaw('bill_lines.product_id, sum(bill_lines.net) as v')->orderByDesc('v')->pluck('v', 'product_id');
         $all = (int) $rows->sum();
         $run = 0;
         $out = [];
@@ -89,7 +89,7 @@ final class Reorder
     {
         $branch = (int) Shop::branch();
         $speed = Speed::of($branch);
-        $last = Shop::table('bill_lines')->join('bills', 'bills.id', '=', 'bill_lines.bill_id')->where('bills.branch_id', $branch)->groupBy('bill_lines.product_id')->selectRaw('bill_lines.product_id, max(bill_lines.day) as d')->pluck('d', 'product_id');
+        $last = Shop::table('bill_lines')->where('bill_lines.branch_id', $branch)->groupBy('bill_lines.product_id')->selectRaw('bill_lines.product_id, max(bill_lines.day) as d')->pluck('d', 'product_id');
         $rows = Shop::table('stock')->join('batches', 'batches.id', '=', 'stock.batch_id')->join('products', 'products.id', '=', 'stock.product_id')->where(['stock.branch_id' => $branch, 'stock.place' => 'shelf'])->where('stock.qty', '>', 0)->get(['products.id', 'products.name', 'products.strength', 'products.form', 'products.strip_size', 'products.company', 'stock.qty', 'batches.created_at', 'batches.cost_total', 'batches.cost_qty', 'batches.mrp', 'batches.pack']);
         $cost = \App\Support\Roles::may('cost');
 

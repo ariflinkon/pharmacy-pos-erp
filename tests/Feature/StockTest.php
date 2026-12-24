@@ -186,6 +186,25 @@ final class StockTest extends TestCase
     }
 
     /** Test 7 through the system: the days without stock do not count. */
+    public function test_f063_a_sensor_writes_by_itself_and_says_it_once(): void
+    {
+        $fridge = $this->as('store', 'POST', 'shelves', ['kind' => 'fridge', 'name' => 'ফ্রিজ'])->json('id');
+        $this->as('store', 'POST', 'links', ['kind' => 'sensor', 'id' => $fridge])->assertForbidden();
+        $old = parse_url($this->as('owner', 'POST', 'links', ['kind' => 'sensor', 'id' => $fridge])->assertOk()->json('url'), PHP_URL_PATH).'/t';
+        $to = parse_url($this->as('owner', 'POST', 'links', ['kind' => 'sensor', 'id' => $fridge])->assertOk()->json('url'), PHP_URL_PATH).'/t';
+        $this->post($old, ['temp' => '4.5'])->assertStatus(410);
+        $this->post($to, ['temp' => 'hot'])->assertStatus(422);
+        foreach ([['4.5', true], ['4.62', false], ['11', true], ['11.4', false], ['5', true]] as [$degrees, $kept]) {
+            $this->post($to, ['temp' => $degrees])->assertOk()->assertExactJson(['ok' => true, 'kept' => $kept]);
+        }
+        $this->travel(31)->minutes();
+        $this->post($to, ['temp' => '5'])->assertJson(['kept' => true]);
+        $this->enterShop($this->shop);
+        $this->assertSame([45, 110, 50, 50], Shop::table('temperatures')->orderBy('id')->pluck('tenths')->all());
+        $this->assertSame(1, Shop::table('notices')->where('key', 'like', 'temp:%')->count());
+        $this->assertSame('sensor', Shop::table('temperatures')->value('source'));
+    }
+
     public function test_what_to_buy_and_the_order_made_of_it(): void
     {
         $p = $this->product(['ved' => 'V']);

@@ -75,7 +75,7 @@ final class Buying
         $supplier = Shop::get('suppliers', $in['supplier_id'] ?? 0);
         $warn = [];
         $say = function (string $code, ?int $line, string $bn, string $en) use (&$warn): void {
-            $warn[] = compact('code', 'line', 'bn', 'en');
+            $warn[] = ['code' => $code, 'line' => $line, 'bn' => Say::counts($bn), 'en' => $en];
         };
         $invoice = trim((string) ($in['invoice_no'] ?? ''));
         if ($invoice !== '' && ($same = Shop::table('purchases')->where(['supplier_id' => $supplier->id, 'invoice_no' => $invoice])->whereNull('void_at')->first()) !== null) {

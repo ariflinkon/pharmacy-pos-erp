@@ -91,6 +91,7 @@ export function Fridge() {
   const [text, setText] = useState('')
   const [where, setWhere] = useState<number | null>(null)
   const [decide, setDecide] = useState<{ kind: 'temperature' | 'outage'; id: number } | null>(null)
+  const [sensor, setSensor] = useState('')
   const work = useWork()
   const typed = digitsOf(text).trim()
   const tenths = /^-?\d{1,2}([.]\d)?$/.test(typed) ? Math.round(Number(typed) * 10) : null
@@ -117,6 +118,8 @@ export function Fridge() {
                 : <Empty title={t('এখনো কোনো মাপ লেখা হয়নি', 'No reading yet')}><p>{t('দিনে দুবার, সকালে ও রাতে থার্মোমিটার দেখে লিখুন।', 'Read the thermometer twice a day, in the morning and at night.')}</p></Empty>}
             </div>
             <aside className="sheet"><h2>{t('এখন ফ্রিজে যা আছে', 'In the fridge now')}</h2>{d.risk.length ? d.risk.map((b) => <div key={b.id} className="pad" style={{ borderBottom: '1px solid var(--line)' }}><Drug p={b} /><div className="small soft"><span className="drug">{b.batch_no}</span>, {mmyy(b.exp)}, {showQty(b.qty, b.strip_size, b.form)}{b.value !== undefined && `, ${taka(b.value)}`}</div></div>) : <p className="pad soft">{t('ঠান্ডায় রাখার কোনো ওষুধ মজুদে নেই।', 'No cold medicine in stock.')}</p>}</aside></div>
+            {may('settings') && <div className="row wrap small"><Btn small onClick={async () => { if (await ask({ title: t('সেন্সর যুক্ত করবেন?', 'Connect a sensor?'), text: t('এই জায়গার আগের সেন্সর থাকলে তার ঠিকানা বন্ধ হবে।', 'If this place has a sensor already, its address stops working.'), yes: t('যুক্ত করুন', 'Connect') }) !== null) void work.run(async () => setSensor((await post<{ url: string }>('links', { kind: 'sensor', id: place })).url)) }}>{t('তাপমাত্রার সেন্সর যুক্ত করুন', 'Connect a temperature sensor')}</Btn><span className="soft">{t('সেন্সর না থাকলে হাতে লিখলেই চলে।', 'Without one, writing by hand is enough.')}</span></div>}
+            {sensor && <Dialog title={t('সেন্সরের ঠিকানা', 'Address for the sensor')} onClose={() => setSensor('')}><p>{t('সেন্সর এই ঠিকানায় POST করে temp=4.5 পাঠাবে। ঠিকানাটি একবারই দেখানো হয়, গোপন রাখুন।', 'The sensor sends temp=4.5 with POST to this address. It is shown once. Keep it private.')}</p><Text value={`${sensor}/t`} onChange={() => undefined} aria-label={t('ঠিকানা', 'Address')} /></Dialog>}
             {decide && <Decide what={decide} risk={d.risk} onClose={() => setDecide(null)} onDone={() => { setDecide(null); of.again() }} />}
           </div>
         )

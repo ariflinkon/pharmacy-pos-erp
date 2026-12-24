@@ -319,7 +319,7 @@ final class Selling
                 $other = Shop::get('products', $part['instead_of']);
                 $was['instead_of'] = trim($other->name.' '.$other->strength);
             }
-            $id = Shop::insert('bill_lines', ['bill_id' => $bill, 'no' => $i + 1, 'product_id' => $product->id, 'batch_id' => $part['batch_id'], 'was' => $was, 'qty' => $part['qty'], 'pack_price' => $part['price'], 'pack' => $part['pack'],
+            $id = Shop::insert('bill_lines', ['branch_id' => Shop::branch(), 'bill_id' => $bill, 'no' => $i + 1, 'product_id' => $product->id, 'batch_id' => $part['batch_id'], 'was' => $was, 'qty' => $part['qty'], 'pack_price' => $part['price'], 'pack' => $part['pack'],
                 'gross' => $sums[$i]['gross'], 'discount' => $sums[$i]['discount'], 'share' => $sums[$i]['share'], 'net' => $sums[$i]['net'], 'vat_bp' => $calc[$i]['vatBp'], 'vat' => $sums[$i]['vat'], 'instead_of' => $part['instead_of'], 'batch_reason' => $part['batch_reason'], 'dose' => $part['dose'], 'schedule' => $product->schedule, 'day' => $day]);
             Shop::table('products')->where('id', $product->id)->increment('sold');
             if ($batch === null) {

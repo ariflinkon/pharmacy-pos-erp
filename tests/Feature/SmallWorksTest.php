@@ -54,8 +54,9 @@ final class SmallWorksTest extends TestCase
 
         $p = $this->product();
         $this->batch($p, 100, '12/2028', 1000, 700);
-        $this->sale([['product_id' => $p, 'qty' => 10, 'dose' => ['code' => '100', 'per_day' => 1, 'days' => 10]]], 1000, ['customer' => ['id' => $c], 'patient_id' => $m, 'refill' => [$p]])->assertOk();
+        $this->sale([['product_id' => $p, 'qty' => 10, 'dose' => ['code' => '100', 'per_day' => 1, 'days' => 10, 'regular' => true]]], 1000, ['customer' => ['id' => $c], 'patient_id' => $m])->assertOk();
         $r = Shop::table('refills')->first();
+        $this->assertSame(['2027-01-02', '2026-12-30'], [$r->last, $r->remind]);
         $this->as('seller', 'PATCH', "refills/$r->id", ['before' => 5, 'told' => true])->assertOk();
         $this->assertSame(5, (int) Shop::get('refills', $r->id)->before);
         $this->as('seller', 'DELETE', "patients/$m")->assertForbidden();

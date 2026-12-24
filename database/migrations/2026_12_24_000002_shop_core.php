@@ -168,6 +168,7 @@ return new class extends Migration
             $t->dateTime('changed_at');
             $t->unique(['shop_id', 'branch_id', 'batch_id', 'place']);
             $t->index(['shop_id', 'product_id']);
+            $t->index(['shop_id', 'branch_id', 'place', 'product_id', 'qty'], 'stock_speed');
         });
         Tenant::create('stock_moves', function (Blueprint $t): void {
             Tenant::ref($t, 'branch_id', 'branches');
@@ -187,6 +188,7 @@ return new class extends Migration
             $t->index(['shop_id', 'product_id', 'at']);
             $t->index(['shop_id', 'batch_id']);
             $t->index(['shop_id', 'reason', 'day']);
+            $t->index(['shop_id', 'branch_id', 'place', 'product_id', 'day', 'reason', 'qty'], 'stock_moves_speed');
             $t->index(['shop_id', 'ref_type', 'ref_id']);
         });
         Tenant::create('money_accounts', function (Blueprint $t): void {

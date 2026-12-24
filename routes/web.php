@@ -21,6 +21,7 @@ Route::post('site/{what}', SiteApi::class)->where('what', '[a-z/-]+')->middlewar
 Route::middleware('throttle:60,1')->group(function (): void {
     Route::get('l/{token}', [PublicPages::class, 'link']);
     Route::post('l/{token}', [PublicPages::class, 'photo']);
+    Route::post('l/{token}/t', [PublicPages::class, 'degrees']);
     Route::get('o/f/{token}', [PublicPages::class, 'follow']);
     Route::post('o/f/{token}', [PublicPages::class, 'yes']);
     Route::get('o/{slug}', [PublicPages::class, 'shop']);

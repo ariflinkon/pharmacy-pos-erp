@@ -113,7 +113,7 @@ final class RxApi
 
     public function link(Request $r): array
     {
-        $r->input('kind') === 'camera' ? Roles::need('rx') : Roles::need('bills');
+        Roles::need(match ($r->input('kind')) { 'camera' => 'rx', 'sensor' => 'settings', default => 'bills' });
 
         return Links::make($r->all());
     }

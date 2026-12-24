@@ -7,6 +7,7 @@ use App\Support\Shop;
 use App\Support\Vault;
 use Illuminate\Http\Response;
 use Mpdf\Config\ConfigVariables;
+use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 use OpenSpout\Common\Entity\Cell\NumericCell;
 use OpenSpout\Common\Entity\Cell\StringCell;
@@ -22,6 +23,9 @@ use OpenSpout\Writer\XLSX\Writer;
  */
 final class Paper
 {
+    /** Rows of one table in a PDF. */
+    private const ROWS = 400;
+
     /**
      * @param  list<array{0: string, 1: string, 2: string, 3?: string}>  $columns
      * @param  iterable<array<string, mixed>|object>  $rows
@@ -145,15 +149,47 @@ final class Paper
         $shop = Shop::row();
         $id = json_decode($shop->identity ?? '{}', true) ?: [];
         $top = $head ? '<div class="head"><b>'.e($lang === 'en' && $shop->name_en ? $shop->name_en : $shop->name).'</b><br>'.e(implode(' · ', array_filter([$id['address'] ?? null, $id['phone'] ?? null, isset($id['licence']) ? ($lang === 'bn' ? 'ড্রাগ লাইসেন্স ' : 'Drug licence ').$id['licence'] : null]))).'</div>' : '';
+        set_time_limit(180);                                             // the file of a whole year of a busy shop
         $temp = storage_path('app/pdf');
         is_dir($temp) || mkdir($temp, 0750, true);
         $defaults = (new ConfigVariables)->getDefaults();
         $pdf = new Mpdf(['mode' => 'utf-8', 'format' => $size, 'margin_left' => 12, 'margin_right' => 12, 'margin_top' => 12, 'margin_bottom' => 16, 'tempDir' => $temp, 'default_font' => 'siliguri', 'default_font_size' => 9,
             'fontDir' => [...$defaults['fontDir'], resource_path('fonts')], 'fontdata' => ['siliguri' => ['R' => 'HindSiliguri-Regular.ttf', 'B' => 'HindSiliguri-Bold.ttf', 'useOTL' => 0xFF]]]);
         $pdf->SetHTMLFooter('<table class="foot"><tr><td>'.e(Say::time(now()->toDateTimeString(), $lang)).'</td><td class="r">{PAGENO} / {nbpg}</td></tr></table>');
-        $pdf->WriteHTML('<style>body{font-family:siliguri;color:#111}h2{font-size:13pt;margin:10pt 0 4pt}.head{border-bottom:.4mm solid #111;padding-bottom:3pt;font-size:9pt}.head b{font-size:14pt}.note{color:#444;margin:2pt 0 6pt}table{width:100%;border-collapse:collapse}th{text-align:left;border-bottom:.3mm solid #111;padding:2pt 3pt;font-size:8.5pt}td{padding:2pt 3pt;border-bottom:.1mm solid #bbb;vertical-align:top}.r{text-align:right}.total td{font-weight:bold;border-top:.3mm solid #111}.foot td{border:0;font-size:8pt;color:#555}.sign{margin-top:36pt}.sign td{border:0;padding-top:20pt;text-align:center}</style>'.$top.$html);
+        $pdf->WriteHTML('<style>body{font-family:siliguri;color:#111}h2{font-size:13pt;margin:10pt 0 4pt}.head{border-bottom:.4mm solid #111;padding-bottom:3pt;font-size:9pt}.head b{font-size:14pt}.note{color:#444;margin:2pt 0 6pt}table{width:100%;border-collapse:collapse}th{text-align:left;border-bottom:.3mm solid #111;padding:2pt 3pt;font-size:8.5pt}td{padding:2pt 3pt;border-bottom:.1mm solid #bbb;vertical-align:top}.r{text-align:right}.total td{font-weight:bold;border-top:.3mm solid #111}.foot td{border:0;font-size:8pt;color:#555}.sign{margin-top:36pt}.sign td{border:0;padding-top:20pt;text-align:center}</style>'.$top, HTMLParserMode::DEFAULT_MODE, true, false);
+        foreach (self::pieces($html) as $piece) {
+            $pdf->WriteHTML($piece, HTMLParserMode::DEFAULT_MODE, false, false);
+        }
+        $pdf->WriteHTML('', HTMLParserMode::DEFAULT_MODE, false, true);
 
         return $pdf->OutputBinaryData();
+    }
+
+    /**
+     * A register of a year is longer than the PDF maker takes at once, and a table of thousands of rows eats all memory.
+     * So a long table becomes several, each with its head.
+     *
+     * @return list<string>
+     */
+    private static function pieces(string $html): array
+    {
+        $out = [];
+        foreach (preg_split('#(?<=</table>)#', $html) ?: [] as $part) {
+            $rows = explode('</tr>', $part);
+            if (count($rows) <= self::ROWS || ! str_contains($part, '</thead>')) {
+                $out[] = $part;
+
+                continue;
+            }
+            [$front, $body] = explode('</thead>', $part, 2);
+            $head = substr($front, (int) strpos($front, '<table')).'</thead><tbody>';
+            $body = (string) preg_replace('#</?tbody>|</table>$#', '', $body);
+            foreach (array_chunk(array_filter(explode('</tr>', $body), fn (string $r): bool => trim($r) !== ''), self::ROWS) as $n => $some) {
+                $out[] = ($n === 0 ? $front.'</thead><tbody>' : $head).implode('</tr>', $some).'</tr></tbody></table>';
+            }
+        }
+
+        return $out;
     }
 
     // ------------------------------------------------------------------ VAT challan (F087)

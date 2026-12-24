@@ -32,8 +32,42 @@ final class Links
             'memo' => Platform::link('memo', (int) Shop::get('bills', $id)->id, 30),
             // The phone sends the picture to the bill that waits on the screen.
             'camera' => Platform::link('camera', null, 1, ['by' => Shop::staff()->id, 'branch' => Shop::branch(), 'key' => mb_substr((string) ($in['key'] ?? ''), 0, 60)]),
+            'sensor' => self::sensor($id),
             default => throw new Fail('BAD_KIND', 'এই ধরনের লিংক হয় না।', 'There is no such link.'),
         }];
+    }
+
+    // ------------------------------------------------------------------ a thermometer that writes by itself (F063)
+
+    /** One address for one fridge, or for the room (0). A new one ends the old one. */
+    private static function sensor(int $shelf): string
+    {
+        $shelf === 0 || Shop::get('shelves', $shelf)->kind === 'fridge' || throw new Fail('BAD_KIND', 'সেন্সর ফ্রিজে বা ঘরে বসে।', 'A sensor belongs in a fridge or in the room.');
+        $place = $shelf === 0 ? ['subject_id' => null] : ['subject_id' => $shelf];
+        Shop::table('links')->where('kind', 'sensor')->where($place)->where('data->branch', Shop::branch())->whereNull('revoked_at')->update(['revoked_at' => now()]);
+        Audit::add('sensor.link', 'shelves', $shelf ?: null);
+
+        return Platform::link('sensor', $shelf ?: null, 3650, ['branch' => Shop::branch()]);
+    }
+
+    /** @return array{ok: bool, kept: bool} */
+    public static function degrees(object $link, string $text): array
+    {
+        $link->kind === 'sensor' || throw Fail::missing('links');
+        preg_match('/^-?\d{1,2}(\.\d{1,3})?$/', $text) === 1 || throw new Fail('BAD_DEGREES', 'তাপমাত্রা ঠিক করে লিখুন, যেমন ৪.৫।', 'Send the temperature in Celsius, such as 4.5.');
+
+        return Shop::within((int) $link->shop_id, function () use ($link, $text): array {
+            $shelf = $link->subject_id === null ? null : (int) $link->subject_id;
+            $tenths = (int) round((float) $text * 10);
+            $last = Shop::table('temperatures')->where(['branch_id' => Shop::branch(), 'shelf_id' => $shelf, 'source' => 'sensor'])->orderByDesc('id')->first();
+            // A sensor speaks every minute. The book keeps a line each half hour, and each time the limit is crossed.
+            if ($last !== null && $last->at > now()->subMinutes(30)->toDateTimeString() && Care::outside($shelf, $tenths) === (bool) $last->outside) {
+                return ['ok' => true, 'kept' => false];
+            }
+            Care::temperature($shelf, $tenths, 'sensor', $last !== null && $last->outside);
+
+            return ['ok' => true, 'kept' => true];
+        }, (int) ($link->data['branch'] ?? Shop::branch()));
     }
 
     /** A memo for the buyer. The name of the page never tells what was bought. @return array<string, mixed> */

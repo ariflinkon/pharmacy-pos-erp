@@ -35,6 +35,12 @@ final class PublicPages
         return redirect(url("l/$token"));
     }
 
+    /** A temperature sensor: POST /l/{token}/t with temp=4.5. Any device that can open an address will do. @return array{ok: bool, kept: bool} */
+    public function degrees(Request $r, string $token): array
+    {
+        return Links::degrees(Links::open($token), trim((string) $r->input('temp')));
+    }
+
     /** @return array<string, mixed> an order for a company: what is wanted, and never what it cost before */
     private function order(object $link): array
     {
