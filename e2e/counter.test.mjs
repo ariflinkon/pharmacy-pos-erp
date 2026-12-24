@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
-import { go, latin, open, poisha, quit } from './open.mjs'
+import { BASE, go, latin, open, PH, poisha, quit } from './open.mjs'
 
 after(quit)
 const total = async (p) => poisha(await p.getByTestId('total').innerText())
@@ -103,4 +103,32 @@ test('21: a seller finds no cost and no profit anywhere on the screen', async ()
   for (const path of ['owner', 'accounts/profit']) { await p.goto(p.url().split('/stock')[0].split('/owner')[0].split('/accounts')[0] + '/' + path); await p.waitForTimeout(600); assert.doesNotMatch(await p.locator('body').innerText(), /আসল লাভ/) }
   assert.ok(latin('১') === '1')
   await context.close()
+})
+
+test('F031 and F048: the customer reads along, and a pack that is not on the bill stops the sale', async () => {
+  const owner = await open({ role: 'owner' })
+  const set = (on) => owner.context.request.post(`${BASE}/api/v1/settings`, { headers: PH, data: { customer_screen: on, scan_check: on } })
+  assert.ok((await set(true)).ok())
+  try {
+    const { page: p, context } = await open()
+    await go(p, 'counter')
+    const facing = await context.newPage()
+    await facing.goto(`${BASE}/screen`)
+    await p.bringToFront()
+    await add(p, 'napitol', '2p')
+    await facing.getByText('Napitol').first().waitFor()
+    assert.equal(poisha(await facing.locator('.foot .end').innerText()), await total(p))
+    assert.doesNotMatch(await facing.locator('body').innerText(), /GeckoX|কেনা/)
+    await p.keyboard.press('F9')
+    const scan = p.getByPlaceholder('প্যাকেট স্ক্যান করুন')
+    await scan.fill('2990000000019')
+    await scan.press('Enter')
+    await p.getByText('এই প্যাকেট বিলে নেই').waitFor()
+    await scan.fill('2990000000002')
+    await scan.press('Enter')
+    await p.getByTestId('change').waitFor({ state: 'attached' }).catch(() => p.getByText('টাকা').first().waitFor())
+    assert.equal(await scan.count(), 0)
+    assert.deepEqual([...p.problems, ...(facing.problems ?? [])], [])
+    await context.close()
+  } finally { await set(false); await owner.context.close() }
 })
