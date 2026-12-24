@@ -152,6 +152,9 @@ class SaleTest extends TestCase
         $line = Shop::table('registers')->where('book', 'antibiotic')->sole();
         $this->assertSame([-10, 'out', 'রহিম', 'ডা. নমুনা'], [$line->qty, $line->direction, \App\Support\Vault::open($line->person), json_decode($line->was)->doctor]);
         $this->assertStringNotContainsString('রহিম', json_encode($line, JSON_UNESCAPED_UNICODE));
+        // The number of the memo is written beside the line, as an inspector looks for it.
+        $sheet = \App\Services\Compliance::register('antibiotic', Shop::today(), Shop::today());
+        $this->assertSame(Shop::table('bills')->sole()->memo_no, $sheet['rows'][0][array_search('memo', array_column($sheet['columns'], 'key'), true)]);
         // A class that is not known counts as "needs a prescription".
         $q = $this->product(['name' => 'Unknown', 'schedule' => null]);
         $this->batch($q, 10, '01/2028', 1000);

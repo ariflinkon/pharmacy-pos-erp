@@ -41,12 +41,13 @@ final class Compliance
         isset($titles[$book]) || throw Fail::missing('registers');
         $reasons = Words::REASONS;
         // Who took it is in the register by law. Only those who may see a register get here.
-        $rows = Shop::table('registers')->join('products', 'products.id', '=', 'registers.product_id')->leftJoin('staff', 'staff.id', '=', 'registers.staff_id')->where(['registers.branch_id' => Shop::branch(), 'book' => $book])->whereBetween('registers.day', [$from, $to])
-            ->when($product, fn ($q) => $q->where('registers.product_id', $product))->orderBy('registers.no')->get(['registers.*', 'products.name', 'products.strength', 'staff.name as by'])->map(function (object $r) use ($reasons): array {
+        $rows = Shop::table('registers')->join('products', 'products.id', '=', 'registers.product_id')->leftJoin('staff', 'staff.id', '=', 'registers.staff_id')
+            ->leftJoin('bills', fn ($j) => $j->on('bills.id', '=', 'registers.ref_id')->on('bills.shop_id', '=', 'registers.shop_id')->where('registers.ref_type', 'bill'))->where(['registers.branch_id' => Shop::branch(), 'book' => $book])->whereBetween('registers.day', [$from, $to])
+            ->when($product, fn ($q) => $q->where('registers.product_id', $product))->orderBy('registers.no')->get(['registers.*', 'products.name', 'products.strength', 'staff.name as by', 'bills.memo_no'])->map(function (object $r) use ($reasons): array {
                 $was = json_decode($r->was, true) ?: [];
 
                 return ['no' => $r->no, 'day' => $r->day, 'medicine' => trim(($was['name'] ?? $r->name).' '.($was['strength'] ?? $r->strength)), 'batch' => $was['batch'] ?? '', 'exp' => $was['exp'] ?? null, 'in' => $r->qty > 0 ? $r->qty : null, 'out' => $r->qty < 0 ? -$r->qty : null, 'balance' => $r->balance,
-                    'who' => $r->person !== null ? (string) Vault::open($r->person) : ($was['supplier'] ?? ($reasons[$was['reason'] ?? ''][0] ?? '')), 'doctor' => trim(($was['doctor'] ?? '').(isset($was['bmdc']) ? ' ('.$was['bmdc'].')' : '')), 'memo' => $was['memo_no'] ?? $was['invoice'] ?? '', 'by' => $r->by];
+                    'who' => $r->person !== null ? (string) Vault::open($r->person) : ($was['supplier'] ?? ($reasons[$was['reason'] ?? ''][0] ?? '')), 'doctor' => trim(($was['doctor'] ?? '').(isset($was['bmdc']) ? ' ('.$was['bmdc'].')' : '')), 'memo' => $r->memo_no ?? $was['invoice'] ?? '', 'by' => $r->by];
             });
         $columns = [['no', 'ক্রম', 'No', 'number'], ['day', 'তারিখ', 'Date', 'date'], ['medicine', 'ওষুধ', 'Medicine'], ['batch', 'ব্যাচ', 'Batch'], ['exp', 'মেয়াদ', 'Expiry', 'month'], ['in', 'এলো', 'In', 'qty'], ['out', 'গেল', 'Out', 'qty'],
             ...($book === 'controlled' ? [['balance', 'রইল', 'Balance', 'qty']] : []), ['who', 'রোগী বা সরবরাহকারী', 'Patient or supplier'], ['doctor', 'চিকিৎসক', 'Doctor'], ['memo', 'মেমো বা চালান', 'Memo or invoice'], ['by', 'কে দিলেন', 'By']];
