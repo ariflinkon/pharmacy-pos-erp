@@ -13,9 +13,27 @@ use Illuminate\Support\Str;
 final class Platform
 {
     /** The signal colours of the counter are not here on purpose: they carry a meaning for safety. */
-    public const BRAND = ['name' => 'ফার্মেসি কাউন্টার', 'name_en' => 'Pharmacy Counter', 'colour' => '#007A5E', 'colour_dark' => '#5CC9A7', 'font' => 'anek', 'pictures' => []];
+    public const BRAND = ['name' => 'ফার্মেসি কাউন্টার', 'name_en' => 'Pharmacy Counter', 'colour' => '#007A5E', 'colour_dark' => '#5CC9A7', 'accent' => null, 'title' => null, 'title_en' => null, 'font_bn' => 'anek', 'font_en' => 'anek', 'pictures' => []];
 
-    public const FONTS = ['anek' => 'Anek Bangla'];
+    /** Name for the admin, family in ui/src/tokens.css, file in ui/public/fonts. Names and strengths of medicines keep a letter of their own (--drug). */
+    public const FONTS = [
+        'font_bn' => ['anek' => ['Anek Bangla', 'Anek Bangla', 'anek-bangla-bengali'], 'noto' => ['Noto Sans Bengali', 'Noto Sans Bengali', 'noto-sans-bengali-bengali'], 'baloo' => ['Baloo Da 2', 'Baloo Da 2', 'baloo-da-2-bengali'], 'serif' => ['Noto Serif Bengali', 'Noto Serif Bengali', 'noto-serif-bengali-bengali']],
+        'font_en' => ['anek' => ['Anek', 'Anek Latin', 'anek-bangla-latin'], 'inter' => ['Inter', 'Inter', 'inter-latin'], 'source' => ['Source Sans 3', 'Source Sans 3', 'source-sans-3-latin'], 'atkinson' => ['Atkinson Hyperlegible Next', 'Atkinson Hyperlegible Next', 'atkinson-hyperlegible-next-latin']],
+    ];
+
+    /** Ready pairs. Words can be read on each, and none is red or amber: those are warnings at the counter. */
+    public const THEMES = [
+        ['name' => 'Pharmacy green', 'main' => '#007A5E', 'accent' => '#1B5E94'], ['name' => 'River blue', 'main' => '#1B5E94', 'accent' => '#0B6E7A'],
+        ['name' => 'Royal blue', 'main' => '#1D4ED8', 'accent' => '#4B3FA8'], ['name' => 'Deep teal', 'main' => '#0F5C63', 'accent' => '#3F6212'],
+        ['name' => 'Forest', 'main' => '#14573C', 'accent' => '#4A6A1F'], ['name' => 'Violet', 'main' => '#6B3FA0', 'accent' => '#1B5E94'],
+        ['name' => 'Plum', 'main' => '#8A3A74', 'accent' => '#5B4B8A'], ['name' => 'Slate', 'main' => '#334E68', 'accent' => '#0B6E7A'],
+    ];
+
+    /** `app` is the icon of a phone, always PNG: the website's admin draws it from the icon. */
+    private const PICTURES = ['light', 'dark', 'icon', 'favicon', 'mail', 'app'];
+
+    /** What a colour has to be read on. On the light theme it is behind white words and on white paper; on the dark theme on dark paper with dark words on it. */
+    private const GROUNDS = ['colour' => ['#FFFFFF', '#EEF2F1'], 'accent' => ['#FFFFFF', '#EEF2F1'], 'colour_dark' => ['#16221F', '#0E1715']];
 
     /** Parts that can be turned off for every shop at once when something is wrong with them. Nothing of law or safety is here. */
     public const SWITCHES = ['order_page' => true, 'reader' => true, 'training' => true];
@@ -85,12 +103,18 @@ final class Platform
     {
         $brand = self::brand();
         $pictures = [];
-        foreach (['light', 'dark', 'icon', 'favicon', 'mail'] as $key) {
+        foreach (self::PICTURES as $key) {
             $pictures[$key] = isset($brand['pictures'][$key]) ? url('brand/'.$brand['pictures'][$key]) : null;
         }
 
-        return ['name' => $brand['name'], 'name_en' => $brand['name_en'], 'font' => $brand['font'], 'pictures' => $pictures, 'colour' => $brand['colour'], 'colour_dark' => $brand['colour_dark'],
-            'colours' => ['main' => $brand['colour'], 'accent' => $brand['colour'], 'deep' => '#14211F', 'ground' => '#EEF2F1', 'ink' => '#14211F']];
+        // The built-in icon, for when there is no other.
+        $pictures['mark'] = url('mark/'.strtolower(ltrim($brand['colour'], '#')).'.svg');
+        $accent = $brand['accent'] ?? $brand['colour'];
+
+        return ['name' => $brand['name'], 'name_en' => $brand['name_en'], 'title' => $brand['title'] ?? $brand['name'], 'title_en' => $brand['title_en'] ?? $brand['name_en'],
+            'font_bn' => $brand['font_bn'], 'font_en' => $brand['font_en'], 'stack' => "'".self::FONTS['font_en'][$brand['font_en']][1]."', '".self::FONTS['font_bn'][$brand['font_bn']][1]."'",
+            'accent' => $accent, 'accent_dark' => $accent === $brand['colour'] ? $brand['colour_dark'] : self::forNight($accent), 'pictures' => $pictures, 'colour' => $brand['colour'], 'colour_dark' => $brand['colour_dark'],
+            'colours' => ['main' => $brand['colour'], 'accent' => $accent, 'deep' => '#14211F', 'ground' => '#EEF2F1', 'ink' => '#14211F']];
     }
 
     /** @param array<string, mixed> $in */
@@ -105,29 +129,44 @@ final class Platform
                 $brand[$key] = $text;
             }
         }
-        if (isset($in['font'])) {
-            isset(self::FONTS[$in['font']]) || throw new Fail('BAD_FONT', 'এই ফন্ট নেই।', 'This font is not available.');
-            $brand['font'] = $in['font'];
+        // Left empty, the browser tab shows the name.
+        foreach (['title', 'title_en'] as $key) {
+            if (array_key_exists($key, $in)) {
+                $text = trim((string) $in[$key]);
+                mb_strlen($text) <= 80 || throw new Fail('BAD_TITLE', 'টাইটেল ৮০ অক্ষরের মধ্যে লিখুন।', 'Write a title of 80 letters at most.');
+                $brand[$key] = $text === '' ? null : $text;
+            }
         }
-        // On the light theme the colour is behind white words and on white paper; on the dark theme it is on dark paper with dark words on it.
-        foreach (['colour' => ['#FFFFFF', '#EEF2F1'], 'colour_dark' => ['#16221F', '#0E1715']] as $key => $grounds) {
+        foreach (self::FONTS as $key => $fonts) {
+            if (isset($in[$key])) {
+                is_string($in[$key]) && isset($fonts[$in[$key]]) || throw new Fail('BAD_FONT', 'এই ফন্ট নেই।', 'This font is not available.');
+                $brand[$key] = $in[$key];
+            }
+        }
+        foreach (self::GROUNDS as $key => $grounds) {
             if (isset($in[$key])) {
                 preg_match('/^#[0-9a-fA-F]{6}$/', (string) $in[$key]) || throw new Fail('BAD_COLOUR', 'রং #007A5E ধাঁচে লিখুন।', 'Write the colour like #007A5E.');
                 foreach ($grounds as $ground) {
                     $ratio = self::contrast($in[$key], $ground);
-                    $ratio >= 4.5 || throw new Fail('LOW_CONTRAST', 'এই রঙে লেখা পড়া যাবে না (contrast '.number_format($ratio, 1).', দরকার ৪.৫)। '.($key === 'colour' ? 'আরও গাঢ়' : 'আরও হালকা').' রং নিন।',
-                        'Words in this colour cannot be read (contrast '.number_format($ratio, 1).', 4.5 is needed). Take a '.($key === 'colour' ? 'darker' : 'lighter').' one.', 422, ['ratio' => $ratio]);
+                    $ratio >= 4.5 || throw new Fail('LOW_CONTRAST', 'এই রঙে লেখা পড়া যাবে না (contrast '.number_format($ratio, 1).', দরকার ৪.৫)। '.($key === 'colour_dark' ? 'আরও হালকা' : 'আরও গাঢ়').' রং নিন।',
+                        'Words in this colour cannot be read (contrast '.number_format($ratio, 1).', 4.5 is needed). Take a '.($key === 'colour_dark' ? 'lighter' : 'darker').' one.', 422, ['ratio' => $ratio]);
                 }
                 $brand[$key] = strtoupper($in[$key]);
             }
         }
         foreach ((array) ($in['pictures'] ?? []) as $key => $data) {
-            if (in_array($key, ['light', 'dark', 'icon', 'favicon', 'mail'], true)) {
+            if (in_array($key, self::PICTURES, true)) {
                 $brand['pictures'][$key] = $data === null ? null : self::picture((string) base64_decode((string) $data, true));
             }
         }
-        self::put('brand', $brand);
-        self::put('brand_before', $before);
+        // The icon of a phone was drawn from the old icon or colour.
+        if (! isset($in['pictures']['app']) && (array_key_exists('icon', (array) ($in['pictures'] ?? [])) || $brand['colour'] !== $before['colour'])) {
+            $brand['pictures']['app'] = null;
+        }
+        if ($brand !== $before) {
+            self::put('brand', $brand);
+            self::put('brand_before', $before);
+        }
     }
 
     public static function brandBack(): void
@@ -173,6 +212,20 @@ final class Platform
         file_put_contents("$folder/$name", $bytes);
 
         return $name;
+    }
+
+    /** The same colour for the dark theme, made lighter until it can be read there. */
+    public static function forNight(string $colour): string
+    {
+        $parts = array_map(hexdec(...), str_split(ltrim($colour, '#'), 2));
+        for ($white = 0; $white <= 100; $white += 4) {
+            $lighter = vsprintf('#%02X%02X%02X', array_map(fn (int $c): int => intdiv($c * (100 - $white) + 255 * $white, 100), $parts));
+            if (min(array_map(fn (string $ground): float => self::contrast($lighter, $ground), self::GROUNDS['colour_dark'])) >= 6) {
+                return $lighter;
+            }
+        }
+
+        return '#FFFFFF';
     }
 
     public static function contrast(string $a, string $b): float

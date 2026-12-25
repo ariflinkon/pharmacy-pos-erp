@@ -9,8 +9,12 @@ The interface of `../ui` in a shell made with Capacitor 9. The shell adds only w
 | Android | `npm run android`, or open `android` in Android Studio. Needs Java 21 and Android SDK 37 |
 | iPhone | `npm run sync`, then open `ios/App/App.xcodeproj` in Xcode on a Mac |
 | Without any of that | GitHub, Actions, "Phone app": the APK is under Artifacts |
-| Icon | `art/mark.svg`, then `node art/make.mjs` |
+| Icon and name | The build on GitHub takes them from the brand of the super admin. By hand: `BRAND_FROM=https://…/pharmacy node art/make.mjs`. Without that: `art/mark.svg` |
 | Test of the interface as the app has it | `node --test ../e2e/app.test.mjs` |
+
+## A new brand
+
+Inside the app the name, logo, colours and fonts change by themselves. The icon and name on the home screen are part of the APK: run the workflow "Phone app" again and install the new one. Somebody who added the web page to the home screen needs nothing.
 
 ## Pairing
 

@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Services\Catalog;
 use App\Services\Central;
 use App\Services\Platform;
 use App\Services\Site;
+use App\Support\Fail;
 use App\Support\Shop;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -123,6 +127,37 @@ final class PlatformTest extends TestCase
             $this->assertStringNotContainsString($no, $svg);
         }
         $this->admin('POST', 'brand', ['back' => true])->assertOk()->assertJsonPath('brand.pictures.icon', null);
+
+        // What the website's own administration may choose.
+        $now = $this->site('admin/branding')->assertOk()->assertJsonPath('main', '#007A5E')->assertJsonPath('title', null)->assertJsonPath('pictures.mark', url('mark/007a5e.svg'))->json();
+        foreach (Platform::FONTS as $fonts) {
+            foreach ($fonts as $font) {
+                $this->assertFileExists(public_path("build/fonts/$font[2]-wght-normal.woff2"));
+                $this->assertStringContainsString("font-family: '$font[1]'", (string) file_get_contents(base_path('ui/src/tokens.css')));
+            }
+        }
+        $this->assertSame(['anek', 'noto', 'baloo', 'serif'], array_keys($now['fonts']));
+        $this->assertCount(8, $now['themes']);
+        foreach ($now['themes'] as $theme) {
+            Platform::saveBrand(['colour' => $theme['main'], 'accent' => $theme['accent']]);
+        }
+        Platform::saveBrand(['colour' => '#007A5E', 'colour_dark' => '#5CC9A7']);
+        $new = ['title' => 'দোকানের খাতা', 'title_en' => 'Shop book', 'main' => '#1b5e94', 'accent' => '#8A3A74', 'font' => 'baloo', 'font_en' => 'inter', 'pictures' => ['app' => self::PNG]];
+        $this->site('admin/branding/save', $new)->assertOk()->assertJson(['main' => '#1B5E94', 'title_en' => 'Shop book', 'font' => 'baloo', 'colours' => ['main' => '#1B5E94', 'accent' => '#8A3A74'], 'before' => ['name' => 'নতুন নাম']]);
+        $face = $this->getJson('/api/v1/boot')->json('brand');
+        foreach ([$face['colour_dark'], $face['accent_dark']] as $night) {
+            $this->assertGreaterThanOrEqual(4.5, Platform::contrast($night, '#16221F'));
+        }
+        $this->get('/')->assertOk()->assertSee('<title>দোকানের খাতা</title>', false)->assertSee('--brand:#1B5E94;--accent:#8A3A74', false)->assertSee("'Inter', 'Baloo Da 2'", false)->assertSee('mark/1b5e94.svg')->assertSee('apple-touch-icon');
+        $this->get('/app.webmanifest')->assertOk()->assertJsonPath('theme_color', '#1B5E94')->assertJsonPath('icons.0.sizes', '1x1')->assertJsonPath('icons.0.type', 'image/png');
+        $this->assertStringContainsString('#1b5e94', $this->get('/mark/1b5e94.svg')->assertOk()->assertHeader('Content-Type', 'image/svg+xml')->getContent());
+        $this->assertStringContainsString('baloo-da-2-bengali', $this->get('/sw.js')->assertOk()->getContent());
+        foreach (['main' => '#FFEE88', 'accent' => '#F2B33D', 'font' => 'x', 'title' => str_repeat('ক', 81)] as $key => $bad) {
+            $this->site('admin/branding/save', [$key => $bad])->assertStatus(422);
+        }
+        // The drawn icon goes with the colour it was drawn in, and all of it comes back together.
+        $this->site('admin/branding/save', ['main' => '#6B3FA0'])->assertOk()->assertJsonPath('pictures.app', null);
+        $this->site('admin/branding/back')->assertOk()->assertJson(['main' => '#1B5E94', 'accent' => '#8A3A74', 'font_en' => 'inter', 'pictures' => ['app' => $face['pictures']['app']]]);
         // A channel cannot go on without an account of its own.
         $sms = fn (string $mode) => ['channels' => ['sms' => ['mode' => $mode, 'cost' => 40, 'plans' => ['chain' => ['on' => true, 'quota' => 3]]]]];
         $this->admin('POST', 'channels', $sms('on'))->assertStatus(422);
@@ -248,7 +283,7 @@ final class PlatformTest extends TestCase
         $me = $this->getJson('/api/v1/me', $head)->assertOk()->assertJsonPath('shop.training', true)->json();
         $this->assertNotNull($me['device']['counter']);
         $p = DB::table('products')->where(['shop_id' => $me['shop']['id'], 'name' => 'Shikhapar'])->value('id');
-        $this->postJson('/api/v1/sales', ['uuid' => (string) \Illuminate\Support\Str::uuid(), 'lines' => [['product_id' => $p, 'qty' => 10]], 'payments' => [['method' => 'cash', 'amount' => 1200]]], $head)->assertOk();
+        $this->postJson('/api/v1/sales', ['uuid' => (string) Str::uuid(), 'lines' => [['product_id' => $p, 'qty' => 10]], 'payments' => [['method' => 'cash', 'amount' => 1200]]], $head)->assertOk();
         $this->assertSame(0, DB::table('bills')->where('shop_id', $this->shop)->count());
         $this->assertSame(1, DB::table('bills')->where('shop_id', $me['shop']['id'])->count());
         $this->postJson('/api/v1/training/leave', [], $head)->assertOk();
@@ -288,7 +323,7 @@ final class PlatformTest extends TestCase
         $this->post('/api/v1/admin/medicines/import', ['source' => 'পরীক্ষা', 'file' => $file], ['X-PH' => '1', 'Accept' => 'application/json'])->assertOk()->assertJson(['added' => 2]);
         $list = $this->admin('GET', 'medicines?q=Azi')->assertOk()->assertJsonPath('unknown', 1)->json('medicines');
         $this->enterShop($this->shop);
-        $product = \App\Services\Catalog::ensure((int) $list[0]['id']);
+        $product = Catalog::ensure((int) $list[0]['id']);
         $this->batch((int) $product->id, 30, '01/2029', 30000);
         // A class set by the admin reaches the shop, and so does a ban, at once.
         $this->admin('POST', "medicines/{$list[0]['id']}", ['schedule' => 'antibiotic'])->assertOk();
@@ -334,7 +369,7 @@ final class PlatformTest extends TestCase
         try {
             Central::safety($csv, 's.csv', array_diff_key($about, ['licence' => 1]));
             $this->fail('A set without a licence was taken.');
-        } catch (\App\Support\Fail $e) {
+        } catch (Fail $e) {
             $this->assertSame('REASON', $e->why);
         }
         Central::useSafety(Central::safety($csv, 's.csv', $about));
@@ -370,7 +405,7 @@ final class PlatformTest extends TestCase
     public function test_a_quiet_five_minutes_is_not_a_failure(): void
     {
         config(['pharmacy.site_url' => 'https://site.test', 'pharmacy.tool_secret' => str_repeat('a', 64)]);
-        $task = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->first(fn ($e): bool => $e->description === 'site');
+        $task = collect(app(Schedule::class)->events())->first(fn ($e): bool => $e->description === 'site');
         $task->run(app());
         $this->assertSame(0, $task->exitCode);
     }

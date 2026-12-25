@@ -1,11 +1,19 @@
-/* Every colour has one meaning in a pharmacy (docs/SPEC.md, part 4). The super admin may change --brand only. */
+/* Every colour has one meaning in a pharmacy (docs/SPEC.md, part 4). The super admin may change --brand, --accent (marks what is open) and --letters only. */
 @font-face { font-family: 'Anek Bangla'; src: url('/fonts/anek-bangla-bengali-wght-normal.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC }
 @font-face { font-family: 'Anek Bangla'; src: url('/fonts/anek-bangla-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2030-205E, U+2190-2193, U+2212 }
+/* The other fonts of the brand (Platform::FONTS). A browser loads only what is chosen. */
+@font-face { font-family: 'Anek Latin'; src: url('/fonts/anek-bangla-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2030-205E, U+2190-2193, U+2212 }
+@font-face { font-family: 'Inter'; src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2030-205E, U+2190-2193, U+2212 }
+@font-face { font-family: 'Source Sans 3'; src: url('/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2'); font-weight: 200 900; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2030-205E, U+2190-2193, U+2212 }
+@font-face { font-family: 'Noto Sans Bengali'; src: url('/fonts/noto-sans-bengali-bengali-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC }
+@font-face { font-family: 'Noto Serif Bengali'; src: url('/fonts/noto-serif-bengali-bengali-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC }
+@font-face { font-family: 'Baloo Da 2'; src: url('/fonts/baloo-da-2-bengali-wght-normal.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+20B9, U+25CC }
 /* I, l and 1, O and 0 are different letters here. Names and strengths of medicines are always in this one. */
 @font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap }
 
 :root {
   --brand: #007A5E;
+  --accent: var(--brand);
   --on-brand: #FFFFFF;
   --brand-wash: color-mix(in srgb, var(--brand) 11%, #FFFFFF);
   --paper: #EEF2F1;
@@ -25,8 +33,9 @@
   --cold-wash: #E6F0F8;
   --void: #14211F;
   --on-void: #FFFFFF;
-  --font: 'Anek Bangla', 'Noto Sans Bengali', system-ui, sans-serif;
-  --drug: 'Atkinson Hyperlegible Next', 'Anek Bangla', system-ui, sans-serif;
+  --letters: 'Anek Latin', 'Anek Bangla';
+  --font: var(--letters), 'Noto Sans Bengali', system-ui, sans-serif;
+  --drug: 'Atkinson Hyperlegible Next', var(--letters), system-ui, sans-serif;
   --t13: 13px;
   --t15: 15px;
   --t18: 18px;

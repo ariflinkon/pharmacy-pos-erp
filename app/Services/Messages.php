@@ -78,7 +78,7 @@ final class Messages
         $c = Platform::carriers();
         try {
             if ($channel === 'email') {
-                Mail::raw($body, fn ($m) => $m->to($to)->subject(Shop::row()->name));
+                Mail::raw($body, fn ($m) => $m->from(config('mail.from.address'), Platform::brand()['name'])->to($to)->subject(Shop::row()->name));
 
                 return ['sent', null];
             }

@@ -6,6 +6,10 @@ on:
     paths: ['mobile/**', 'ui/**', '.github/workflows/app.yml']
   workflow_dispatch:
 
+env:
+  # Whose name, colour and icon the app gets: what the super admin saved there. Change it with the repository variable APP_ADDRESS.
+  BRAND_FROM: ${{ vars.APP_ADDRESS || 'https://geckox.net/pharmacy' }}
+
 permissions:
   contents: read
 
@@ -21,6 +25,9 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --prefix ui && npm ci --prefix mobile
+      - name: Name, colour and icon of the brand
+        run: npm install --no-save playwright && npx playwright install chromium && node art/make.mjs
+        working-directory: mobile
       - run: npm run sync
         working-directory: mobile
       # An update installs only over an app signed with the same key. With the secrets APP_KEYSTORE_B64 and APP_KEYSTORE_PASSWORD every
@@ -62,6 +69,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm ci --prefix ui && npm ci --prefix mobile
+      - name: Name, colour and icon of the brand
+        run: npm install --no-save playwright && npx playwright install chromium && node art/make.mjs
+        working-directory: mobile
       - run: npm run sync
         working-directory: mobile
       - run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -60

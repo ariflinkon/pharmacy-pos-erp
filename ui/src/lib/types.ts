@@ -31,5 +31,5 @@ export interface Me {
   package: { plan: string | null; name: string | null; state: string; trial: boolean; ends_at: number | null; grace_until: number | null; allows: Record<string, any> }; channels: string[]; safety: { on: boolean; name?: string; version?: string; dated?: string }
   news: { id: number; bn: string; en: string | null }[]
 }
-export interface Brand { name: string; name_en: string; colour: string; colour_dark: string; font: string; pictures: Record<string, string | null> }
+export interface Brand { name: string; name_en: string; colour: string; colour_dark: string; title?: string; title_en?: string; accent?: string; accent_dark?: string; stack?: string; pictures: Record<string, string | null> }
 export interface Shelf { id: number; kind: string; name: string; x: number; y: number; w: number; h: number; parent_id: number | null }

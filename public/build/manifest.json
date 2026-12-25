@@ -1,21 +1,21 @@
 {
-  "_Ages-C3wjDZ34.js": {
-    "file": "assets/Ages-C3wjDZ34.js",
+  "_Ages-RT-ml5Ad.js": {
+    "file": "assets/Ages-RT-ml5Ad.js",
     "name": "Ages",
     "imports": [
       "src/main.tsx"
     ]
   },
-  "_Products-dhPsiQPM.js": {
-    "file": "assets/Products-dhPsiQPM.js",
+  "_Products-vKaO7pdQ.js": {
+    "file": "assets/Products-vKaO7pdQ.js",
     "name": "Products",
     "imports": [
       "src/main.tsx",
-      "_words-CK2vFfL5.js"
+      "_words-Bt-k0h2v.js"
     ]
   },
-  "_Today-C-6ds6P0.js": {
-    "file": "assets/Today-C-6ds6P0.js",
+  "_Today-Di1PxXnM.js": {
+    "file": "assets/Today-Di1PxXnM.js",
     "name": "Today",
     "imports": [
       "src/main.tsx"
@@ -25,8 +25,8 @@
     "file": "assets/dist-WqJyy259.js",
     "name": "dist"
   },
-  "_words-CK2vFfL5.js": {
-    "file": "assets/words-CK2vFfL5.js",
+  "_words-Bt-k0h2v.js": {
+    "file": "assets/words-Bt-k0h2v.js",
     "name": "words",
     "imports": [
       "src/main.tsx"
@@ -79,7 +79,7 @@
     ]
   },
   "src/lib/phone.ts": {
-    "file": "assets/phone-Bi_KJXKO.js",
+    "file": "assets/phone-u5yVTXeC.js",
     "name": "phone",
     "src": "src/lib/phone.ts",
     "isDynamicEntry": true,
@@ -93,7 +93,7 @@
     ]
   },
   "src/lib/sqlite.ts": {
-    "file": "assets/sqlite-2p06v_K7.js",
+    "file": "assets/sqlite-DUbP5Qen.js",
     "name": "sqlite",
     "src": "src/lib/sqlite.ts",
     "isDynamicEntry": true,
@@ -106,7 +106,7 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-B1iPkc_x.js",
+    "file": "assets/main-CH6CDbW1.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
@@ -129,31 +129,31 @@
       "src/pages/phone/index.tsx"
     ],
     "css": [
-      "assets/main-DCxKJAlr.css"
+      "assets/main-wXar5uJY.css"
     ]
   },
   "src/pages/accounts/index.tsx": {
-    "file": "assets/accounts-BJSt9Sew.js",
+    "file": "assets/accounts-DcA88WPZ.js",
     "name": "accounts",
     "src": "src/pages/accounts/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
-      "_Ages-C3wjDZ34.js"
+      "_Ages-RT-ml5Ad.js"
     ]
   },
   "src/pages/admin/index.tsx": {
-    "file": "assets/admin-CdO6xbYx.js",
+    "file": "assets/admin-BeNtdBFq.js",
     "name": "admin",
     "src": "src/pages/admin/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
-      "_words-CK2vFfL5.js"
+      "_words-Bt-k0h2v.js"
     ]
   },
   "src/pages/buy/index.tsx": {
-    "file": "assets/buy-CDBUWBcV.js",
+    "file": "assets/buy-Dg1o8gwj.js",
     "name": "buy",
     "src": "src/pages/buy/index.tsx",
     "isDynamicEntry": true,
@@ -162,7 +162,7 @@
     ]
   },
   "src/pages/counter/Cash.tsx": {
-    "file": "assets/Cash-DVuPJczx.js",
+    "file": "assets/Cash-CkkGgqkh.js",
     "name": "Cash",
     "src": "src/pages/counter/Cash.tsx",
     "isDynamicEntry": true,
@@ -171,7 +171,7 @@
     ]
   },
   "src/pages/counter/Delivery.tsx": {
-    "file": "assets/Delivery-BNSQcflX.js",
+    "file": "assets/Delivery-CqBJziyf.js",
     "name": "Delivery",
     "src": "src/pages/counter/Delivery.tsx",
     "isDynamicEntry": true,
@@ -180,17 +180,17 @@
     ]
   },
   "src/pages/counter/PastBills.tsx": {
-    "file": "assets/PastBills-pxZjnVW_.js",
+    "file": "assets/PastBills-D4OlvVjE.js",
     "name": "PastBills",
     "src": "src/pages/counter/PastBills.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
-      "_Today-C-6ds6P0.js"
+      "_Today-Di1PxXnM.js"
     ]
   },
   "src/pages/counter/Wants.tsx": {
-    "file": "assets/Wants-Guy4zYoD.js",
+    "file": "assets/Wants-BHiv4HEi.js",
     "name": "Wants",
     "src": "src/pages/counter/Wants.tsx",
     "isDynamicEntry": true,
@@ -199,12 +199,12 @@
     ]
   },
   "src/pages/owner/index.tsx": {
-    "file": "assets/owner-3Y_omimB.js",
+    "file": "assets/owner-DIJtzh0J.js",
     "name": "owner",
     "src": "src/pages/owner/index.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Today-C-6ds6P0.js",
+      "_Today-Di1PxXnM.js",
       "src/main.tsx"
     ],
     "dynamicImports": [
@@ -212,28 +212,28 @@
     ]
   },
   "src/pages/phone/index.tsx": {
-    "file": "assets/phone-Dvf_KTt-.js",
+    "file": "assets/phone-D_kjBqJl.js",
     "name": "phone",
     "src": "src/pages/phone/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
-      "_Today-C-6ds6P0.js",
-      "_Products-dhPsiQPM.js"
+      "_Today-Di1PxXnM.js",
+      "_Products-vKaO7pdQ.js"
     ]
   },
   "src/pages/rx/index.tsx": {
-    "file": "assets/rx-5gOcssRL.js",
+    "file": "assets/rx-D-HAc4yH.js",
     "name": "rx",
     "src": "src/pages/rx/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "src/main.tsx",
-      "_Ages-C3wjDZ34.js"
+      "_Ages-RT-ml5Ad.js"
     ]
   },
   "src/pages/stock/Shelves.tsx": {
-    "file": "assets/Shelves-Fw-giQg4.js",
+    "file": "assets/Shelves-D-nCN6NI.js",
     "name": "Shelves",
     "src": "src/pages/stock/Shelves.tsx",
     "isDynamicEntry": true,
@@ -242,14 +242,14 @@
     ]
   },
   "src/pages/stock/index.tsx": {
-    "file": "assets/stock-CCehHJTx.js",
+    "file": "assets/stock-Dp_tt90k.js",
     "name": "stock",
     "src": "src/pages/stock/index.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_Products-dhPsiQPM.js",
+      "_Products-vKaO7pdQ.js",
       "src/main.tsx",
-      "_words-CK2vFfL5.js"
+      "_words-Bt-k0h2v.js"
     ],
     "dynamicImports": [
       "src/main.tsx"

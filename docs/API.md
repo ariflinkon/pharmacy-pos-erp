@@ -61,3 +61,5 @@ The book keeps one line each half hour and one each time the limit is crossed. E
 ## The website
 
 `POST /site/{what}`, signed with `TOOL_SECRET`, is how the website sets up a shop, tells about a changed package, signs people out, and reads and saves the brand and message channels (`app/Http/Api/SiteApi.php`).
+
+`admin/branding` answers `Platform::face()` and what may be chosen, with the keys of `docs/online-tools.md` in GeckoX-Business-Hub: `title`, `main`, `accent`, `themes`, `font` and `font_en` with their lists. `admin/branding/save` takes the same keys and `pictures` (base64, or `null` to take one away; `app` is the PNG for a phone). A colour on which words cannot be read is refused with `LOW_CONTRAST`.

@@ -18,13 +18,13 @@ export const setting = (key: string) => useSession.getState().me?.settings[key]
 export const has = (channel: string) => useSession.getState().me?.channels.includes(channel) ?? false
 
 export function wear(brand: Brand) {
-  const root = document.documentElement
   const put = (sheet: string) => { let s = document.getElementById('brand') as HTMLStyleElement | null; if (!s) { s = Object.assign(document.createElement('style'), { id: 'brand' }); document.head.append(s) } s.textContent = sheet }
-  put(`:root{--brand:${brand.colour}}[data-theme=dark]{--brand:${brand.colour_dark}}`)
-  root.dataset.font = brand.font
-  document.title = getLang() === 'bn' ? brand.name : brand.name_en
-  const icon = brand.pictures.favicon ?? brand.pictures.icon
-  if (icon) { let l = document.querySelector<HTMLLinkElement>('link[rel=icon]'); if (!l) { l = Object.assign(document.createElement('link'), { rel: 'icon' }); document.head.append(l) } l.href = icon }
+  // Also in resources/views/app.blade.php. A brand kept by an older version has only its colours.
+  put(`:root{--brand:${brand.colour};--accent:${brand.accent ?? brand.colour};${brand.stack ? `--letters:${brand.stack}` : ''}}[data-theme=dark]{--brand:${brand.colour_dark};--accent:${brand.accent_dark ?? brand.colour_dark}}`)
+  document.title = getLang() === 'bn' ? brand.title ?? brand.name : brand.title_en ?? brand.name_en
+  const icon = brand.pictures.favicon ?? brand.pictures.icon ?? brand.pictures.mark
+  // The phone app has no tab to put it in.
+  if (icon && !APP) { let l = document.querySelector<HTMLLinkElement>('link[rel=icon]'); if (!l) { l = Object.assign(document.createElement('link'), { rel: 'icon' }); document.head.append(l) } l.href = icon }
   localStorage.setItem('ph.brand', JSON.stringify(brand))
 }
 

@@ -9,6 +9,7 @@ use App\Services\Site;
 use App\Support\Fail;
 use App\Support\Shop;
 use App\Support\Vault;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +70,7 @@ final class SiteApi
         }
         try {
             DB::transaction(fn () => Door::makeShop($company, (int) $user['id'], (string) ($user['name'] ?? 'মালিক'), ['identity' => ['address' => mb_substr($a['address'], 0, 200), 'phone' => $a['phone']], 'settings' => ['one_person' => $a['people'] === 'one']]));
-        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+        } catch (UniqueConstraintViolationException) {
             // The same form came twice at once. The shop is there.
         }
 
@@ -96,12 +97,26 @@ final class SiteApi
 
     private function branding(): array
     {
-        return Platform::face() + ['before' => ($b = Platform::get('brand_before')) === null ? null : ['name' => $b['name'], 'name_en' => $b['name_en']]];
+        $brand = Platform::brand();
+        $face = Platform::face();
+        $names = fn (string $key): array => array_map(fn (array $font): string => $font[0], Platform::FONTS[$key]);
+        $files = fn (string $key): array => array_map(fn (array $font): string => url("build/fonts/$font[2]-wght-normal.woff2"), Platform::FONTS[$key]);
+
+        // The keys are those of docs/online-tools.md there. A title that is null follows the name.
+        return ['title' => $brand['title'], 'title_en' => $brand['title_en'], 'main' => $face['colour'], 'themes' => Platform::THEMES, 'font' => $brand['font_bn'], 'fonts' => $names('font_bn'), 'fonts_en' => $names('font_en'),
+            'font_files' => ['bn' => $files('font_bn'), 'en' => $files('font_en')], 'mark' => url('mark').'/{main}.svg'] + $face + ['before' => ($b = Platform::get('brand_before')) === null ? null : ['name' => $b['name'], 'name_en' => $b['name_en']]];
     }
 
     private function saveBranding(array $in): array
     {
-        unset($in['font']);
+        if (isset($in['font'])) {
+            $in['font_bn'] = $in['font'];
+        }
+        // The website asks for one main colour. The dark theme gets a lighter one of the same kind.
+        if (isset($in['main']) && strcasecmp((string) $in['main'], Platform::brand()['colour']) !== 0) {
+            $in['colour'] = $in['main'];
+            $in['colour_dark'] = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $in['main']) ? Platform::forNight($in['main']) : null;
+        }
         Platform::saveBrand($in);
         Platform::audit('site:'.($in['admin'] ?? '?'), 'brand.save', ['name' => $in['name'] ?? null], $in['reason'] ?? null);
 
