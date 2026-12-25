@@ -47,7 +47,7 @@ table { border-collapse: collapse; width: 100% }
 .bar-places a, .bar-end button, .bar-end a { display: flex; align-items: center; gap: 6px; padding: 0 14px; color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer; white-space: nowrap; position: relative }
 .bar-places a:hover, .bar-end button:hover, .bar-end a:hover { background: var(--paper) }
 .bar-places a[aria-current] { font-weight: 650; color: var(--brand) }
-.bar-places a[aria-current]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; background: var(--brand) }
+.bar-places a[aria-current]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; background: var(--accent) }
 .bar-end { margin-left: auto; display: flex; border-left: 1px solid var(--line) }
 .bar-end > * + * { border-left: 1px solid var(--line) !important }
 kbd { font: 500 var(--t13)/1 var(--drug); color: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 2px 5px; background: var(--paper) }
@@ -58,7 +58,7 @@ kbd { font: 500 var(--t13)/1 var(--drug); color: var(--soft); border: 1px solid 
 .tabs { display: flex; gap: 4px; padding: 0 12px; background: var(--sheet); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none }
 .tabs a, .tabs button { padding: 9px 10px 7px; color: var(--soft); text-decoration: none; border: 0; border-bottom: 2px solid transparent; background: none; white-space: nowrap; cursor: pointer }
 .tabs a:hover, .tabs button:hover { color: var(--ink) }
-.tabs [aria-current] { color: var(--ink); font-weight: 600; border-bottom-color: var(--brand) }
+.tabs [aria-current] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent) }
 .strip-note { padding: 7px 16px; background: var(--amber-wash); color: var(--amber); border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; font-size: var(--t13) }
 .strip-note.stop { background: var(--rx-wash); color: var(--rx) }
 .main { overflow: auto; min-height: 0 }
@@ -260,7 +260,7 @@ dialog::backdrop { background: rgb(14 23 21 / .45) }
   .bar-shop { border: 0; max-width: 60vw }
   .bottom { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--sheet); border-top: 1px solid var(--line) }
   .bottom a { display: grid; place-items: center; color: var(--ink); text-decoration: none; font-weight: 500; min-height: 56px }
-  .bottom a[aria-current] { color: var(--brand); font-weight: 650; box-shadow: inset 0 3px 0 var(--brand) }
+  .bottom a[aria-current] { color: var(--brand); font-weight: 650; box-shadow: inset 0 3px 0 var(--accent) }
   .page { padding: 14px 12px 32px }
   .counter { display: flex; flex-direction: column; height: auto; min-height: 100% }
   .c-find { min-height: 54px; border-right: 0; position: sticky; top: 0; background: var(--sheet); z-index: 10 }

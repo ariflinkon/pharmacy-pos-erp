@@ -9,6 +9,7 @@ use App\Services\Door;
 use App\Services\Platform;
 use App\Services\Site;
 use App\Support\Fail;
+use App\Support\Shop;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,8 @@ final class WebPages
         }
         $base = request()->getBasePath();
         $files = array_map(fn (string $f): string => "$base/build/$f", array_values(array_unique($files)));
-        foreach (['anek-bangla-bengali', 'anek-bangla-latin', 'atkinson-hyperlegible-next-latin'] as $font) {
+        $brand = Platform::brand();
+        foreach (array_unique(['anek-bangla-bengali', 'anek-bangla-latin', 'atkinson-hyperlegible-next-latin', Platform::FONTS['font_bn'][$brand['font_bn']][2], Platform::FONTS['font_en'][$brand['font_en']][2]]) as $font) {
             $files[] = "$base/build/fonts/$font-wght-normal.woff2";
         }
         $code = str_replace(['__VERSION__', '__FILES__', '__BASE__'], [substr(hash('sha256', implode('|', $files)), 0, 16), json_encode($files, JSON_UNESCAPED_SLASHES), $base], (string) file_get_contents(resource_path('js/worker.js')));
@@ -58,8 +60,18 @@ final class WebPages
         $brand = Platform::face();
         $base = request()->getBasePath();
 
+        // A phone wants the size of a PNG. The mark takes the colour of the brand while there is no icon.
+        $png = $brand['pictures']['app'] ?? $brand['pictures']['icon'];
+        $size = $png !== null && str_ends_with($png, '.png') ? @getimagesize(storage_path('app/brand/'.basename($png))) : false;
+
         return ['name' => $brand['name'], 'short_name' => mb_substr($brand['name'], 0, 12), 'start_url' => "$base/", 'scope' => "$base/", 'display' => 'standalone', 'lang' => 'bn', 'background_color' => '#EEF2F1', 'theme_color' => $brand['colour'],
-            'icons' => [['src' => $brand['pictures']['icon'] ?? "$base/icon.svg", 'sizes' => 'any', 'purpose' => 'any']]];
+            'icons' => [...($size ? [['src' => $png, 'sizes' => "$size[0]x$size[1]", 'type' => 'image/png', 'purpose' => 'any']] : []), ['src' => $brand['pictures']['icon'] ?? $brand['pictures']['mark'], 'sizes' => 'any', 'purpose' => 'any']]];
+    }
+
+    /** The built-in icon, in any colour. */
+    public function mark(string $colour): Response
+    {
+        return response(str_replace('#007A5E', "#$colour", (string) file_get_contents(resource_path('brand/mark.svg'))), 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=31536000, immutable', 'Content-Security-Policy' => "default-src 'none'", 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function brand(string $file): Response
@@ -117,7 +129,7 @@ final class WebPages
             // The website asks for the name and address of the pharmacy, or offers the packages, and sends them back here.
             return redirect()->away($in['access'] === null ? Site::plansUrl() : config('pharmacy.site_url').'/tools/'.config('pharmacy.tool_code').'/start');
         }
-        $token = \App\Support\Shop::within((int) $staff->shop_id, fn (): string => Door::login($staff, null));
+        $token = Shop::within((int) $staff->shop_id, fn (): string => Door::login($staff, null));
 
         return redirect(url($in['back'] ?? '/'))->withCookie(DoorApi::cookie(Enter::LOGIN, $token, Door::LOGIN_HOURS * 60));
     }
